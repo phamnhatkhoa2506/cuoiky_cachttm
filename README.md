@@ -1,7 +1,9 @@
 # Học phần Các Hệ Thống Thông Minh
 
 **Lớp học phần:** 22Nh15
+
 **Đề tài:** Isotropic Gaussian as a Training Signal, Not a Geometry: A Small-Scale Audit of LeJEPA
+
 **Thành viên:** Phạm Nhật Khoa (GitHub: [@phamnhatkhoa2506](https://github.com/phamnhatkhoa2506))
 
 ## Giới thiệu
