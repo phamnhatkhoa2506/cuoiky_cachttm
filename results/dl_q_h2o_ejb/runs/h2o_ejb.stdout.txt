@@ -1,0 +1,53 @@
+/content/lejepa_work/src/lejepa_mini/train.py:158: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[h2o_ejb] ep   0 loss 2.8921 inv 0.2930 sig 130.249 z_std 0.735 50.7s
+[h2o_ejb] ep   1 loss 0.6515 inv 0.3735 sig 14.276 z_std 0.906 49.0s
+[h2o_ejb] ep   2 loss 0.5321 inv 0.3296 sig 10.453 z_std 0.932 51.3s
+[h2o_ejb] ep   3 loss 0.4597 inv 0.2898 sig 8.784 z_std 0.945 53.4s
+[h2o_ejb] ep   4 loss 0.4167 inv 0.2642 sig 7.889 z_std 0.952 54.2s
+[h2o_ejb] ep   5 loss 0.3818 inv 0.2432 sig 7.172 z_std 0.958 55.2s
+[h2o_ejb] ep   6 loss 0.3578 inv 0.2278 sig 6.728 z_std 0.961 55.6s
+[h2o_ejb] ep   7 loss 0.3351 inv 0.2117 sig 6.378 z_std 0.965 56.0s
+[h2o_ejb] ep   8 loss 0.3171 inv 0.1994 sig 6.087 z_std 0.967 56.3s
+[h2o_ejb] ep   9 loss 0.3039 inv 0.1868 sig 6.038 z_std 0.970 56.5s online 0.5508
+[h2o_ejb] ep  10 loss 0.2896 inv 0.1787 sig 5.722 z_std 0.971 56.6s
+[h2o_ejb] ep  11 loss 0.2796 inv 0.1707 sig 5.613 z_std 0.973 56.6s
+[h2o_ejb] ep  12 loss 0.2676 inv 0.1633 sig 5.377 z_std 0.974 56.7s
+[h2o_ejb] ep  13 loss 0.2595 inv 0.1577 sig 5.250 z_std 0.975 56.8s
+[h2o_ejb] ep  14 loss 0.2536 inv 0.1525 sig 5.206 z_std 0.976 57.0s
+[h2o_ejb] ep  15 loss 0.2464 inv 0.1480 sig 5.072 z_std 0.976 56.9s
+[h2o_ejb] ep  16 loss 0.2411 inv 0.1447 sig 4.965 z_std 0.977 56.9s
+[h2o_ejb] ep  17 loss 0.2365 inv 0.1402 sig 4.953 z_std 0.978 56.9s
+[h2o_ejb] ep  18 loss 0.2301 inv 0.1370 sig 4.792 z_std 0.978 57.3s
+[h2o_ejb] ep  19 loss 0.2255 inv 0.1337 sig 4.721 z_std 0.979 56.7s online 0.6472
+[h2o_ejb] ep  20 loss 0.2207 inv 0.1310 sig 4.617 z_std 0.980 56.9s
+[h2o_ejb] ep  21 loss 0.2167 inv 0.1284 sig 4.548 z_std 0.980 57.2s
+[h2o_ejb] ep  22 loss 0.2129 inv 0.1250 sig 4.520 z_std 0.981 57.3s
+[h2o_ejb] ep  23 loss 0.2113 inv 0.1245 sig 4.465 z_std 0.981 57.3s
+[h2o_ejb] ep  24 loss 0.2071 inv 0.1210 sig 4.424 z_std 0.981 57.1s
+[h2o_ejb] ep  25 loss 0.2042 inv 0.1194 sig 4.361 z_std 0.982 57.1s
+[h2o_ejb] ep  26 loss 0.2012 inv 0.1172 sig 4.318 z_std 0.982 57.1s
+[h2o_ejb] ep  27 loss 0.1983 inv 0.1155 sig 4.256 z_std 0.982 57.1s
+[h2o_ejb] ep  28 loss 0.1959 inv 0.1134 sig 4.239 z_std 0.983 57.5s
+[h2o_ejb] ep  29 loss 0.1925 inv 0.1109 sig 4.189 z_std 0.983 58.9s online 0.6907
+[h2o_ejb] ep  30 loss 0.1900 inv 0.1093 sig 4.142 z_std 0.983 59.0s
+[h2o_ejb] ep  31 loss 0.1875 inv 0.1082 sig 4.071 z_std 0.984 59.2s
+[h2o_ejb] ep  32 loss 0.1857 inv 0.1066 sig 4.065 z_std 0.984 58.9s
+[h2o_ejb] ep  33 loss 0.1838 inv 0.1051 sig 4.040 z_std 0.984 59.1s
+[h2o_ejb] ep  34 loss 0.1805 inv 0.1032 sig 3.967 z_std 0.984 59.2s
+[h2o_ejb] ep  35 loss 0.1792 inv 0.1020 sig 3.963 z_std 0.984 59.2s
+[h2o_ejb] ep  36 loss 0.1766 inv 0.1004 sig 3.912 z_std 0.985 59.1s
+[h2o_ejb] ep  37 loss 0.1745 inv 0.0987 sig 3.890 z_std 0.985 58.7s
+[h2o_ejb] ep  38 loss 0.1719 inv 0.0970 sig 3.843 z_std 0.985 59.0s
+[h2o_ejb] ep  39 loss 0.1703 inv 0.0962 sig 3.803 z_std 0.985 59.2s online 0.7437
+[h2o_ejb] ep  40 loss 0.1687 inv 0.0954 sig 3.761 z_std 0.986 59.1s
+[h2o_ejb] ep  41 loss 0.1661 inv 0.0933 sig 3.734 z_std 0.986 59.3s
+[h2o_ejb] ep  42 loss 0.1641 inv 0.0920 sig 3.695 z_std 0.986 59.2s
+[h2o_ejb] ep  43 loss 0.1627 inv 0.0913 sig 3.658 z_std 0.987 59.1s
+[h2o_ejb] ep  44 loss 0.1608 inv 0.0899 sig 3.635 z_std 0.986 59.0s
+[h2o_ejb] ep  45 loss 0.1593 inv 0.0890 sig 3.607 z_std 0.987 59.2s
+[h2o_ejb] ep  46 loss 0.1581 inv 0.0883 sig 3.577 z_std 0.987 59.2s
+[h2o_ejb] ep  47 loss 0.1571 inv 0.0878 sig 3.552 z_std 0.987 59.2s
+[h2o_ejb] ep  48 loss 0.1564 inv 0.0871 sig 3.554 z_std 0.987 59.2s
+[h2o_ejb] ep  49 loss 0.1553 inv 0.0866 sig 3.519 z_std 0.987 59.2s online 0.7696
+[h2o_ejb] status=done

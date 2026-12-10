@@ -1,0 +1,340 @@
+\documentclass{article}
+
+\usepackage[preprint]{neurips_2025}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts,amsmath,amssymb,amsthm}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{Isotropic, Gaussian, or Both?\\Dissecting the Embedding Prior of LeJEPA}
+
+\author{%
+  Student Name \\
+  Course project --- \todo{course / university}\\
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+LeJEPA \citep{balestriero2025lejepa} argues that self-supervised embeddings should follow an
+\emph{isotropic Gaussian} distribution and enforces it with SIGReg, a sliced Epps--Pulley normality test.
+This target bundles two different properties: \emph{isotropy}, a constraint on second moments,
+and \emph{Gaussianity}, a constraint on all higher moments. We separate the two. Theoretically, we show that for
+linear probes isotropy matters only through regularization, where it encodes a prior on the downstream task, so
+LeJEPA's linear-probe lemmas are minimax rather than average-case statements; Gaussianity beyond second moments is
+justified only for local (kNN / kernel) probes. We further show that the minibatch (V-statistic) estimator of SIGReg
+is minimized not by $\N(0,1)$ but by $\N(0,s^2)$ with $s^\star = 1-1/n+O(n^{-2})$, i.e.\ it systematically shrinks
+embeddings, and that a one-line U-statistic correction removes this bias at no extra cost.
+\todo{one sentence per empirical result: H1 post-hoc, H2 EP vs 2M, H3 V vs U on CIFAR.}
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+\label{sec:intro}
+\todo{1 page. JEPA and collapse; heuristics (EMA, stop-grad, predictor); LeJEPA replaces them with a single
+distributional target $\N(0,I)$ enforced by SIGReg. Question: which part of ``isotropic Gaussian'' is doing the
+work? Contributions (i) theory for linear probes (Props.~\ref{prop:invariance}--\ref{prop:ridge-prior});
+(ii) minibatch bias of SIGReg and the U-statistic fix (Props.~\ref{prop:shrink}--\ref{prop:ustat});
+(iii) controlled experiments on CIFAR-10/100 with ResNet-18: EP vs.\ moment-matching variant, post-hoc spectral
+and Gaussianity interventions, SIGReg sample-size ablation.}
+
+%=====================================================================
+\section{Background: LeJEPA and SIGReg}
+\label{sec:background}
+
+\paragraph{Objective.} Given an image $x$, an encoder $f_\theta$ (backbone followed by a projector) maps
+$V$ augmented views to embeddings $z_v = f_\theta(x_v)\in\R^K$. LeJEPA minimizes
+\begin{equation}
+\mathcal{L} = (1-\lambda)\,\underbrace{\frac{1}{V}\sum_{v}\big\|\bar z - z_v\big\|^2}_{\text{prediction / invariance}}
+\;+\;\lambda\,\underbrace{\frac{1}{V}\sum_v \mathrm{SIGReg}\big(\{z_{v,i}\}_{i=1}^n\big)}_{\text{distribution matching}},
+\qquad \bar z = \frac1V\sum_v z_v ,
+\label{eq:lejepa}
+\end{equation}
+with a single trade-off $\lambda$ (default $0.05$). The invariance term alone admits collapsed solutions; SIGReg
+prevents collapse by pushing the embedding distribution $P$ towards $\N(0,I_K)$.
+
+\paragraph{SIGReg.} By the Cram\'er--Wold theorem \citep{cramer1936wold}, $P=\N(0,I)$ iff every one-dimensional
+projection $a^\top z$, $\|a\|=1$, is $\N(0,1)$. SIGReg samples $M$ random unit directions $a_1,\dots,a_M$ (re-drawn at
+every step) and averages a univariate goodness-of-fit statistic over them. The statistic is the Epps--Pulley (EP)
+test \citep{epps1983test}, a weighted $L^2$ distance between the empirical characteristic function (ECF)
+$\hat\varphi_n(t)=\frac1n\sum_j e^{\mathrm{i} t x_j}$ of the projected samples $x_j=a^\top z_j$ and the standard
+normal characteristic function $\psi(t)=e^{-t^2/2}$:
+\begin{equation}
+\mathrm{EP}_n = n\int_{\R} w(t)\,\big|\hat\varphi_n(t)-\psi(t)\big|^2\,dt,\qquad w(t)=e^{-t^2/2}.
+\label{eq:ep}
+\end{equation}
+In practice the integral is a 17-point trapezoid rule on $t\in[0,3]$ (using symmetry). Because
+$|\hat\varphi_n|\le1$, EP has bounded gradients, which the authors contrast with moment-based tests whose gradients
+grow with the moment order. Replacing EP by a test on the first two moments only,
+$T=\bar x^2+(\hat\sigma-1)^2$, yields a VICReg-like regularizer \citep{bardes2022vicreg} that enforces
+$\E z=0$, $\mathrm{Cov}(z)=I$ but nothing beyond.
+
+\paragraph{Why $\N(0,I)$?} LeJEPA gives two families of arguments. (a) \emph{Linear probes:} with total variance
+$\tr\Sigma$ fixed, an anisotropic covariance can increase the bias of ridge regression for some task (their Lemma~1)
+and increases $\tr\mathrm{Var}(\hat\beta)$ of OLS (Lemma~2). (b) \emph{Nonlinear probes:} the integrated squared bias
+of kNN and Nadaraya--Watson estimators is controlled by the Fisher information of $P$, which, for fixed $\tr\Sigma$,
+is minimized by the isotropic Gaussian (Thms.~7--8). Argument (a) involves only second moments; only (b) singles out the
+Gaussian. We examine both.
+
+%=====================================================================
+\section{Theory}
+\label{sec:theory}
+
+\subsection{Linear probes: isotropy acts only through regularization}
+\label{sec:theory-linear}
+
+Let $Z\in\R^{n\times K}$ be probe-training features (rows $z_i^\top$) and let $Z' = ZA$ for an invertible
+$A\in\R^{K\times K}$. Any covariance with the same column span can be written this way, so $A$ ranges over all
+``re-shapings'' of the spectrum, including whitening.
+
+\begin{proposition}[Invariance of unregularized probes]
+\label{prop:invariance}
+Assume $Z^\top Z$ is invertible ($n\ge K$). For any loss $\ell(y, z^\top\beta+b)$ that depends on the parameters only
+through the predictions (least squares, logistic, softmax cross-entropy with $K\times C$ weights), the set of
+minimizers on $Z'$ is $\{(A^{-1}\beta, b)\}$ where $(\beta,b)$ minimizes on $Z$, so the fitted predictors coincide on
+every test point. In particular, for OLS the prediction variance
+$\mathrm{Var}(z'^\top\hat\beta'\mid Z) = \sigma^2 z^\top (Z^\top Z)^{-1} z$ does not depend on $A$.
+\end{proposition}
+
+LeJEPA's Lemma~2 compares $\tr\mathrm{Var}(\hat\beta)$, the variance of the \emph{coefficients}, which is not
+invariant because the coefficients live in different coordinates; the quantity that matters downstream, the
+prediction risk, is invariant. Isotropy can therefore matter for linear probes only through the
+\emph{regularizer}: explicit weight decay, or the implicit bias of the optimizer. When $n<K$, gradient descent from
+zero converges to the minimum-norm interpolant $\hat\beta = Z^{+}y$, and $(ZA)^{+}y\neq A^{-1}Z^{+}y$ in general,
+so the implicit bias is coordinate dependent as well.
+
+\begin{proposition}[Ridge is a prior in feature coordinates]
+\label{prop:ridge-prior}
+Let $y = Z\beta^\star + \varepsilon$, $\varepsilon\sim\N(0,\sigma^2 I)$. Ridge regression with penalty $\lambda$ on the
+features $Z'=ZA$ equals the posterior mean of $\beta^\star$ under the prior
+$\beta^\star\sim\N\!\big(0,\tfrac{\sigma^2}{\lambda}AA^\top\big)$. Consequently, if the task prior is
+$\beta^\star\sim\N(0,\tau^2 \Omega)$, the Bayes risk of ridge on $Z'$, minimized over $\lambda$, is minimized over
+$A$ by any $A$ with $AA^\top\propto\Omega$. Isotropic features ($A\propto$ orthogonal) are optimal iff the task
+prior is isotropic in the coordinates of $Z$.
+\end{proposition}
+
+Proofs are in \cref{app:proofs}. Lemma~1 of \citet{balestriero2025lejepa} picks $\beta^\star$ along the
+smallest-variance direction, which is the worst case; Proposition~\ref{prop:ridge-prior} shows that the reverse is just as
+easy to construct. If label information lies on high-variance directions (as is common for features from trained
+networks), anisotropy \emph{helps}. The linear-probe argument for isotropy is therefore a minimax statement and an
+implicit assumption about tasks, not a universal property.
+
+\subsection{Where Gaussianity enters}
+\label{sec:theory-gauss}
+
+Propositions~\ref{prop:invariance}--\ref{prop:ridge-prior} involve only the covariance of $P$. The additional claim,
+that $P$ should be Gaussian rather than merely isotropic, rests on LeJEPA's Thms.~7--8 for local estimators. There,
+under an isotropic prior on the gradient of the target function, the integrated squared bias of a radius-$r$ kNN
+regressor is proportional to $r^4\,\E\|\nabla\log p\|^2 = r^4\tr J(p)$, with $J$ the Fisher information. The
+Cram\'er--Rao inequality gives $\tr J(p)\ge\tr\Sigma^{-1}$, with equality iff $p$ is Gaussian, and $\tr\Sigma^{-1}$ is
+minimized under a trace constraint by $\Sigma\propto I$. Two caveats are worth stating. First, the argument concerns
+bias only; the variance of kNN depends on the local density, not on Gaussianity. Second, for the Nadaraya--Watson case
+(Thm.~8) the Gaussian minimizes an \emph{upper bound} obtained through $(a+b)^2\le 2a^2+2b^2$ and Cauchy--Schwarz, not the
+bias itself. This yields a clean, testable prediction: \emph{a regularizer that matches only the first two moments
+should match SIGReg on linear probes and can only lose on local probes} (\cref{sec:results-h2}).
+
+\subsection{The minibatch bias of SIGReg shrinks embeddings}
+\label{sec:theory-shrink}
+
+SIGReg is computed on a minibatch of $n$ embeddings per view. Because $\E|\hat\varphi_n(t)|^2 = |\varphi(t)|^2 +
+\frac{1-|\varphi(t)|^2}{n}$, the expected loss is the population distance plus a bias term (LeJEPA's Thm.~6):
+\begin{equation}
+\tfrac1n\E\,\mathrm{EP}_n = \underbrace{\int w\,|\varphi-\psi|^2}_{L(P)} \;+\; \frac1n\underbrace{\int w\,(1-|\varphi|^2)}_{B(P)}.
+\label{eq:bias}
+\end{equation}
+$B(P)\ge0$ vanishes only for a point mass, so the bias term rewards \emph{concentration}. LeJEPA calls it negligible
+but does not quantify where the minimizer moves. For the scale family $\N(0,s^2)$ (every 1-D projection of an
+isotropic Gaussian embedding is such a law) the effect can be computed exactly.
+
+\begin{proposition}[Shrinkage of the V-statistic minimizer]
+\label{prop:shrink}
+For $w(t)=e^{-bt^2}$ and $P_s=\N(0,s^2)$, the minimizer of $s\mapsto L(P_s)+B(P_s)/n$ is
+\begin{equation}
+s^\star(n) \;=\; 1-\frac{2(1+b)}{3n}+O(n^{-2}).
+\end{equation}
+For LeJEPA's weight ($b=\tfrac12$), $s^\star(n)=1-1/n+O(n^{-2})$.
+\end{proposition}
+
+The constant is exactly one for the weight that LeJEPA uses, so a per-GPU batch of $n=16$ already targets a standard
+deviation of $0.94$, i.e.\ about $12\%$ less variance, independently of the network. Our implementation and the official one
+apply SIGReg per view, so $n$ is the per-view batch.
+
+\begin{proposition}[Unbiased O(n) estimator]
+\label{prop:ustat}
+$\widehat{|\varphi|^2}_U := \frac{n|\hat\varphi_n|^2-1}{n-1}$ is the U-statistic
+$\frac{1}{n(n-1)}\sum_{j\neq k}\cos\big(t(x_j-x_k)\big)$ and is unbiased for $|\varphi|^2$. Hence
+\begin{equation}
+\mathrm{EP}^{U}_n = n\int w(t)\Big(\widehat{|\varphi|^2}_U - 2\psi(t)\,\mathrm{Re}\,\hat\varphi_n(t) + \psi(t)^2\Big)dt
+\end{equation}
+satisfies $\E\,\mathrm{EP}^U_n = n\,L(P)$, has the population minimizer $P=\N(0,1)$ for every $n\ge2$, and costs the
+same $O(nM)$ as the original.
+\end{proposition}
+
+The change is one line of code (\cref{app:impl}). It is a mild form of the debiasing used for MMD \citep{gretton2012kernel};
+LeJEPA mentions U-statistics in passing but does not evaluate them.
+\Cref{fig:h3-theory} confirms Proposition~\ref{prop:shrink} numerically, both with the exact integral and with the
+17-point quadrature of the official code.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.42\linewidth]{../figures/h3_theory.pdf}
+  \caption{Minimizer of the expected minibatch SIGReg (V-statistic) over $\N(0,s^2)$. Markers: numerical
+  minimization with the exact integral and with the 17-point quadrature of the official implementation. Line:
+  Proposition~\ref{prop:shrink}, $1-s^\star=1/n$.}
+  \label{fig:h3-theory}
+\end{figure}
+
+%=====================================================================
+\section{Experimental setup}
+\label{sec:setup}
+
+\paragraph{Implementation.} We re-implement LeJEPA in $\sim$900 lines of PyTorch so that the univariate test (EP,
+two-moment VCReg ``2M'', extended Jarque--Bera), the estimator (V/U) and the SIGReg sample size can be varied
+independently. The EP and 2M statistics are checked numerically against the official code (unit tests,
+\cref{app:impl}).
+
+\paragraph{Training.} CIFAR-10 \citep{krizhevsky2009cifar} (CIFAR-100 for replication), ResNet-18 \citep{he2016resnet}
+with a CIFAR stem ($3\times3$ conv, no max-pool), projector MLP $512\to2048\to2048\to64$ with BatchNorm, $V=4$
+SimCLR-style views \citep{chen2020simclr} (crop scale $[0.2,1]$, colour jitter, grayscale, flip), batch 256,
+AdamW (wd $0.05$), linear warm-up and cosine decay, fp16 autocast, $M=512$ directions re-sampled each step. An online
+LayerNorm+linear probe on the detached backbone features is trained alongside, as in the official code.
+\todo{lr and epochs after the pilot; $\lambda$ chosen on validation per regularizer.}
+
+\paragraph{Evaluation.} Frozen backbone (512-d) and projector (64-d) features of the un-augmented images. Linear probe:
+multinomial logistic regression with weight decay selected on a 5k validation split of the training set, then refit on
+all 50k images, on standardized and raw features. kNN ($k=20$, cosine with temperature-weighted votes as in
+\citet{caron2021dino}, and Euclidean majority vote); Nadaraya--Watson kernel classifier with a bandwidth selected on
+validation. Diagnostics: covariance spectrum (effective rank), and Gaussianity along 1024 random directions after
+whitening (EP U-statistic, $|$skewness$|$, excess kurtosis).
+
+\paragraph{SIGReg sample-size ablation.} To change only the sample size of the SIGReg estimator, we keep the
+optimization batch at 256 and compute SIGReg on disjoint chunks of size $n\in\{8,16,32,64,256\}$, averaging the per-chunk
+distances and multiplying by the full batch size. The number of steps, the gradient noise of the invariance term and
+the population weight of SIGReg are unchanged; only the $B(P)/n$ bias of \cref{eq:bias} varies.
+
+\paragraph{Statistics.} \todo{seeds, paired differences, CIs.}
+
+%=====================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{H1: isotropy for linear probes}
+\label{sec:results-h1}
+
+\paragraph{Synthetic.} We draw latent features $z\sim\N(0,I_{64})$ and re-scale them to
+$z'=\mathrm{diag}(\sqrt{\ell})z$ with $\ell_k\propto k^{-\gamma}$, $\tfrac1K\sum_k\ell_k=1$ (same trace, same span).
+Targets are $y=\beta^{\star\top}z+0.5\,\varepsilon$ with $\beta^\star$ uniform on the sphere (\emph{isotropic prior}),
+or supported on the 8 highest- or 8 lowest-variance axes. \Cref{fig:h1-synth} reports the exact excess risk of
+ridge regression (300 repetitions). As predicted by Proposition~\ref{prop:invariance}, without regularization the
+risk is identical for every $\gamma$ once $n>K$ (dashed lines are flat). With tuned regularization the ranking follows
+the task prior (Proposition~\ref{prop:ridge-prior}). Isotropic features are best for the isotropic prior. Anisotropy
+reduces the risk by up to $4.5\times$ at $n=32$ when the signal lies on high-variance axes, and increases it when it
+lies on low-variance axes (LeJEPA's Lemma~1). All differences vanish as $n$ grows. For $n=32<K$ even the
+unregularized (minimum-norm) solution depends on $\gamma$, as expected.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../figures/h1_synthetic.pdf}
+  \caption{Excess risk of ridge regression on re-scaled copies of the same features ($\gamma=0$: isotropic).
+  Solid: regularization tuned per point; dashed: $\lambda\to0$.}
+  \label{fig:h1-synth}
+\end{figure}
+
+\paragraph{Learned features.} \todo{post-hoc spectral re-shaping of LeJEPA / supervised / random features; few-shot.}
+
+\subsection{H2: Gaussianity beyond second moments}
+\label{sec:results-h2}
+\todo{EP vs 2M: linear vs kNN; Gaussianity diagnostics; H2b post-hoc Gaussianization / de-Gaussianization.}
+
+\subsection{H3: shrinkage from the minibatch estimator}
+\label{sec:results-h3}
+\todo{toy linear LeJEPA (V vs U, pure SIGReg and with invariance), then CIFAR-10 chunk ablation: projector std,
+accuracy vs $n$.}
+
+\subsection{H4: does the training loss predict accuracy?}
+\label{sec:results-h4}
+\todo{only if enough runs.}
+
+%=====================================================================
+\section{Discussion and limitations}
+\label{sec:discussion}
+\todo{small scale (CIFAR, ResNet-18, $\le$100 epochs); few seeds; SIGReg is applied to the projector while probes use the
+backbone; ViT not tested (or tested briefly).}
+
+\section{Conclusion}
+\todo{}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+%=====================================================================
+\appendix
+
+\section{Proofs}
+\label{app:proofs}
+
+\paragraph{Proposition~\ref{prop:invariance}.} The map $(\beta,b)\mapsto(A^{-1}\beta,b)$ is a bijection between
+parameters for $Z$ and for $Z'=ZA$, and it preserves every prediction: $z'^\top A^{-1}\beta = z^\top A A^{-1}\beta =
+z^\top\beta$ for $z'=A^\top z$. Hence the empirical risks coincide pointwise under this bijection, the argmin sets
+correspond, and test predictions agree. For OLS, $\hat\beta' = (A^\top Z^\top Z A)^{-1}A^\top Z^\top y = A^{-1}\hat\beta$
+and $\mathrm{Var}(z'^\top\hat\beta'\mid Z) = \sigma^2 z^\top A (A^\top Z^\top ZA)^{-1}A^\top z = \sigma^2 z^\top
+(Z^\top Z)^{-1}z$. By contrast, $\tr\mathrm{Var}(\hat\beta') = \sigma^2\tr\big(A^{-1}(Z^\top Z)^{-1}A^{-\top}\big)$
+depends on $A$, which is the quantity studied in LeJEPA's Lemma~2. \qed
+
+\paragraph{Proposition~\ref{prop:ridge-prior}.} Ridge on $Z'$ solves $\min_{\beta'}\|y-ZA\beta'\|^2+\lambda\|\beta'\|^2$.
+Writing $\beta = A\beta'$, the penalty is $\lambda\,\beta^\top(AA^\top)^{-1}\beta$, so the solution is the MAP, and,
+everything being Gaussian, the posterior mean, of $\beta$ under the likelihood $y\mid\beta\sim\N(Z\beta,\sigma^2I)$ and
+the prior $\N(0,\frac{\sigma^2}{\lambda}AA^\top)$. Under a true prior $\N(0,\tau^2\Omega)$, the posterior mean with the
+correct prior is the Bayes estimator and uniquely minimizes the Bayes risk among all estimators. Ridge on $Z'$ attains
+it iff $\frac{\sigma^2}{\lambda}AA^\top = \tau^2\Omega$, which is possible for some $\lambda>0$ iff $AA^\top\propto\Omega$.
+Otherwise its risk is strictly larger for every $\lambda$. \qed
+
+\paragraph{Proposition~\ref{prop:shrink}.} Let $\varphi_s(t)=e^{-s^2t^2/2}$, $\psi=\varphi_1$, $w(t)=e^{-bt^2}$ and
+$F_n(s)=L(s)+B(s)/n$ with $L(s)=\int w(\varphi_s-\psi)^2$ and $B(s)=\int w(1-\varphi_s^2)$. Using
+$\partial_s\varphi_s=-st^2\varphi_s$,
+\[
+L'(1)=0,\qquad L''(1)=2\int w\,t^4\psi^2\,dt,\qquad B'(1)=2\int w\,t^2\psi^2\,dt .
+\]
+With $w\psi^2=e^{-at^2}$, $a=b+1$, and the Gaussian integrals $\int t^2e^{-at^2}=\frac{\sqrt\pi}{2}a^{-3/2}$ and
+$\int t^4e^{-at^2}=\frac{3\sqrt\pi}{4}a^{-5/2}$, we get $B'(1)/L''(1)=\frac{2a}{3}$. Since $L''(1)>0$ and $F_n'$ is
+smooth, the implicit function theorem applied to $F_n'(s)=L''(1)(s-1)+B'(1)/n+O((s-1)^2+|s-1|/n)=0$ gives
+$s^\star-1=-\frac{B'(1)}{nL''(1)}+O(n^{-2}) = -\frac{2(1+b)}{3n}+O(n^{-2})$. For $b=\frac12$ the constant is $1$. For
+this weight, $L''(1)=B'(1)=\frac23\sqrt{2\pi/3}$. \qed
+
+\paragraph{Proposition~\ref{prop:ustat}.} $n^2|\hat\varphi_n(t)|^2=\sum_{j,k}\cos(t(x_j-x_k)) = n+\sum_{j\ne k}\cos(t(x_j-x_k))$,
+which gives the U-statistic form. For i.i.d.\ samples, $\E\cos(t(x_j-x_k))=|\varphi(t)|^2$ for $j\ne k$, so the
+estimator is unbiased. Also $\E\,\mathrm{Re}\,\hat\varphi_n=\mathrm{Re}\,\varphi$ and $\psi$ is real, so the integrand has
+expectation $|\varphi|^2-2\psi\,\mathrm{Re}\,\varphi+\psi^2=|\varphi-\psi|^2$. Exchanging expectation and integral
+(bounded integrand) gives $\E\,\mathrm{EP}^U_n=nL(P)$, whose minimizer is $P=\N(0,1)$ by the uniqueness of
+characteristic functions. The cost is that of $\hat\varphi_n$ itself, $O(n)$ per knot and direction. \qed
+
+\section{Implementation details}
+\label{app:impl}
+\todo{V vs U code diff; unit tests (match to official EP/VCReg/EJB, unbiasedness, Thm 6 bias); hyper-parameters
+table; compute budget.}
+
+\section{Minor errata in the original paper}
+\label{app:errata}
+\todo{Fig.~17 caption reversed; Fig.~18 refers to ``thm.~6'' instead of Lemma~1; Thm.~2 cites Eq.~(3) instead of (2);
+text states $w(t)=e^{-t^2/\sigma^2}$ with $\sigma=1$ while code uses $e^{-t^2/2}$.}
+
+\end{document}

@@ -1,0 +1,17 @@
+{
+  "id": "pnk123456/lejepa-mini-q-h2m-ep-s2",
+  "title": "lejepa-mini-q-h2m-ep-s2",
+  "code_file": "q_h2m_ep_s2.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "competition_sources": [],
+  "kernel_sources": [],
+  "dataset_sources": [
+    "pankrzysiu/cifar10-python",
+    "fedesoriano/cifar100"
+  ]
+}

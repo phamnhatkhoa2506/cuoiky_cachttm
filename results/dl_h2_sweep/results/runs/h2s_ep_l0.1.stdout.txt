@@ -1,0 +1,51 @@
+[h2s_ep_l0.1] ep   0 loss 1.2064 inv 0.4098 sig 8.376 z_std 0.936 50.6s
+[h2s_ep_l0.1] ep   1 loss 0.5277 inv 0.3105 sig 2.483 z_std 0.973 50.6s
+[h2s_ep_l0.1] ep   2 loss 0.5363 inv 0.2588 sig 3.034 z_std 0.990 52.3s
+[h2s_ep_l0.1] ep   3 loss 0.4877 inv 0.2261 sig 2.842 z_std 1.001 51.3s
+[h2s_ep_l0.1] ep   4 loss 0.4487 inv 0.2057 sig 2.635 z_std 1.006 51.5s
+[h2s_ep_l0.1] ep   5 loss 0.3693 inv 0.1837 sig 2.040 z_std 1.000 51.4s
+[h2s_ep_l0.1] ep   6 loss 0.3144 inv 0.1685 sig 1.628 z_std 0.996 51.4s
+[h2s_ep_l0.1] ep   7 loss 0.2921 inv 0.1561 sig 1.516 z_std 0.997 51.4s
+[h2s_ep_l0.1] ep   8 loss 0.2762 inv 0.1488 sig 1.423 z_std 0.996 51.4s
+[h2s_ep_l0.1] ep   9 loss 0.2617 inv 0.1405 sig 1.353 z_std 0.996 51.4s online 0.6291
+[h2s_ep_l0.1] ep  10 loss 0.2549 inv 0.1368 sig 1.318 z_std 0.997 51.5s
+[h2s_ep_l0.1] ep  11 loss 0.2454 inv 0.1320 sig 1.266 z_std 0.997 51.3s
+[h2s_ep_l0.1] ep  12 loss 0.2401 inv 0.1289 sig 1.241 z_std 0.996 51.4s
+[h2s_ep_l0.1] ep  13 loss 0.2311 inv 0.1245 sig 1.190 z_std 0.997 51.4s
+[h2s_ep_l0.1] ep  14 loss 0.2250 inv 0.1212 sig 1.159 z_std 0.997 51.4s
+[h2s_ep_l0.1] ep  15 loss 0.2210 inv 0.1182 sig 1.147 z_std 0.997 51.3s
+[h2s_ep_l0.1] ep  16 loss 0.2169 inv 0.1166 sig 1.120 z_std 0.997 51.4s
+[h2s_ep_l0.1] ep  17 loss 0.2125 inv 0.1144 sig 1.095 z_std 0.997 51.4s
+[h2s_ep_l0.1] ep  18 loss 0.2066 inv 0.1114 sig 1.064 z_std 0.997 51.4s
+[h2s_ep_l0.1] ep  19 loss 0.2009 inv 0.1092 sig 1.026 z_std 0.997 51.4s online 0.6915
+[h2s_ep_l0.1] ep  20 loss 0.1975 inv 0.1070 sig 1.011 z_std 0.997 51.4s
+[h2s_ep_l0.1] ep  21 loss 0.1953 inv 0.1051 sig 1.007 z_std 0.997 51.4s
+[h2s_ep_l0.1] ep  22 loss 0.1906 inv 0.1022 sig 0.987 z_std 0.997 51.4s
+[h2s_ep_l0.1] ep  23 loss 0.1880 inv 0.1017 sig 0.965 z_std 0.997 51.4s
+[h2s_ep_l0.1] ep  24 loss 0.1856 inv 0.0997 sig 0.958 z_std 0.997 51.4s
+[h2s_ep_l0.1] ep  25 loss 0.1818 inv 0.0979 sig 0.937 z_std 0.997 51.4s
+[h2s_ep_l0.1] ep  26 loss 0.1778 inv 0.0961 sig 0.914 z_std 0.996 51.3s
+[h2s_ep_l0.1] ep  27 loss 0.1748 inv 0.0948 sig 0.895 z_std 0.996 51.3s
+[h2s_ep_l0.1] ep  28 loss 0.1732 inv 0.0927 sig 0.898 z_std 0.996 51.4s
+[h2s_ep_l0.1] ep  29 loss 0.1693 inv 0.0909 sig 0.875 z_std 0.996 51.2s online 0.7378
+[h2s_ep_l0.1] ep  30 loss 0.1665 inv 0.0893 sig 0.861 z_std 0.996 51.3s
+[h2s_ep_l0.1] ep  31 loss 0.1646 inv 0.0887 sig 0.848 z_std 0.996 51.4s
+[h2s_ep_l0.1] ep  32 loss 0.1620 inv 0.0867 sig 0.840 z_std 0.996 51.3s
+[h2s_ep_l0.1] ep  33 loss 0.1597 inv 0.0853 sig 0.829 z_std 0.996 51.2s
+[h2s_ep_l0.1] ep  34 loss 0.1566 inv 0.0837 sig 0.813 z_std 0.996 51.2s
+[h2s_ep_l0.1] ep  35 loss 0.1552 inv 0.0829 sig 0.807 z_std 0.996 51.2s
+[h2s_ep_l0.1] ep  36 loss 0.1517 inv 0.0809 sig 0.789 z_std 0.996 51.2s
+[h2s_ep_l0.1] ep  37 loss 0.1496 inv 0.0797 sig 0.779 z_std 0.996 51.3s
+[h2s_ep_l0.1] ep  38 loss 0.1474 inv 0.0777 sig 0.775 z_std 0.996 51.3s
+[h2s_ep_l0.1] ep  39 loss 0.1455 inv 0.0772 sig 0.760 z_std 0.996 51.4s online 0.7777
+[h2s_ep_l0.1] ep  40 loss 0.1450 inv 0.0766 sig 0.761 z_std 0.996 51.3s
+[h2s_ep_l0.1] ep  41 loss 0.1415 inv 0.0749 sig 0.742 z_std 0.996 51.3s
+[h2s_ep_l0.1] ep  42 loss 0.1404 inv 0.0739 sig 0.739 z_std 0.996 51.2s
+[h2s_ep_l0.1] ep  43 loss 0.1391 inv 0.0732 sig 0.731 z_std 0.996 51.3s
+[h2s_ep_l0.1] ep  44 loss 0.1376 inv 0.0722 sig 0.727 z_std 0.996 51.3s
+[h2s_ep_l0.1] ep  45 loss 0.1366 inv 0.0717 sig 0.720 z_std 0.996 51.3s
+[h2s_ep_l0.1] ep  46 loss 0.1353 inv 0.0713 sig 0.712 z_std 0.996 51.3s
+[h2s_ep_l0.1] ep  47 loss 0.1350 inv 0.0712 sig 0.709 z_std 0.996 51.3s
+[h2s_ep_l0.1] ep  48 loss 0.1347 inv 0.0705 sig 0.713 z_std 0.996 51.4s
+[h2s_ep_l0.1] ep  49 loss 0.1341 inv 0.0700 sig 0.711 z_std 0.996 51.4s online 0.7908
+[h2s_ep_l0.1] status=done

@@ -1,0 +1,17 @@
+{
+  "id": "pnk123456/lejepa-mini-h2-main",
+  "title": "lejepa-mini-h2-main",
+  "code_file": "h2_main.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "competition_sources": [],
+  "kernel_sources": [],
+  "dataset_sources": [
+    "pankrzysiu/cifar10-python",
+    "fedesoriano/cifar100"
+  ]
+}

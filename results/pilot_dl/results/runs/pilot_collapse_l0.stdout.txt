@@ -1,0 +1,11 @@
+[pilot_collapse_l0] ep   0 loss 0.0062 inv 0.0062 sig 104.403 z_std 0.057 58.4s
+[pilot_collapse_l0] ep   1 loss 0.0001 inv 0.0001 sig 104.036 z_std 0.013 54.3s online 0.3133
+[pilot_collapse_l0] ep   2 loss 0.0003 inv 0.0003 sig 103.252 z_std 0.018 53.9s
+[pilot_collapse_l0] ep   3 loss 0.0001 inv 0.0001 sig 103.206 z_std 0.012 53.4s online 0.2891
+[pilot_collapse_l0] ep   4 loss 0.0002 inv 0.0002 sig 103.048 z_std 0.015 53.7s
+[pilot_collapse_l0] ep   5 loss 0.0005 inv 0.0005 sig 103.381 z_std 0.023 54.2s online 0.2940
+[pilot_collapse_l0] ep   6 loss 0.0000 inv 0.0000 sig 103.631 z_std 0.005 53.3s
+[pilot_collapse_l0] ep   7 loss 0.0000 inv 0.0000 sig 103.166 z_std 0.002 52.7s online 0.3187
+[pilot_collapse_l0] ep   8 loss 0.0000 inv 0.0000 sig 103.089 z_std 0.001 52.5s
+[pilot_collapse_l0] ep   9 loss 0.0000 inv 0.0000 sig 103.065 z_std 0.001 52.5s online 0.3110
+[pilot_collapse_l0] status=done

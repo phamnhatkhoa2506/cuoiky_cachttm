@@ -1,0 +1,41 @@
+# Python / tool caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+node_modules/
+
+# Local assistant settings
+.claude/
+
+# Datasets (downloaded automatically by torchvision)
+data/
+
+# Large training outputs: keep metrics/logs (json, jsonl, txt), drop features, checkpoints, archives
+results/resume/
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.zip
+
+# Third-party material (LeJEPA paper PDF, copy of the official code) and scratch work
+paper/
+third_party/
+scratch/
+
+# LaTeX build artifacts
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out
+report/*.synctex.gz
+
+# Office lock files
+~$*
+
+# Old LaTeX (NeurIPS-style) draft render; the report is report/Pattern.docm
+report/main.pdf

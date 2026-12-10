@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sổ tay giải thích LeJEPA</title>
+<meta name="claude:search" content="Sổ tay giải thích bằng tiếng Việt cho một báo cáo kiểm chứng LeJEPA và SIGReg: ký hiệu, nguồn gốc công thức, bốn mệnh đề và các thí nghiệm H1 đến H4. Trang có các hình động tương tác: phép chiếu ngẫu nhiên của SIGReg, đổi tọa độ đặc trưng, ridge như một prior, cái bát và mặt dốc của độ chệch minibatch, và mô phỏng Monte Carlo V-statistic so với U-statistic. Nền xanh biển đậm, giống một bản đồ khoa học hay giáo trình có hình minh họa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE everyday learning: a study handout for one student defending a report, calm and exact
+   IDEA an atlas plate of the method: each idea is a plate with its own working figure beside the text
+   PICTURE the SIGReg slicer: a 2D cloud, a sweeping direction, the projected histogram against N(0,1), and the distance per angle
+   COLOUR deep sea ground in both themes, white ink, sky blue for data and U, signal pink for bias, V and the thing to notice
+   TYPE Hanken Grotesk 300 very large for titles, Hanken Grotesk 400/600 for text, KaTeX for maths
+   LAYOUT three strips on one axis at top (title, slicer, section links); below, plates with text left and figure right, stacked under 900px */
+:root{color-scheme:dark;--bg:#0a2540;--deep:#071b30;--panel:#0e2d4d;--ink:#f3f8fc;--mute:#a9c1d6;--sky:#8fd3ff;--pink:#ff5c8a;--line:rgba(255,255,255,.16);--soft:rgba(143,211,255,.12)}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-weight:300;font-size:clamp(28px,3.4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
+h3{font-weight:600;font-size:20px;line-height:1.25;margin:28px 0 8px}
+p{margin:0 0 14px}
+a{color:var(--sky)}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:62ch;margin:0}
+.lead b{color:var(--ink);font-weight:600}
+.top{background:var(--deep);border-bottom:1px solid var(--line)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:end}
+.verdict{border-left:3px solid var(--pink);padding:4px 0 4px 16px;color:var(--ink);font-size:16px}
+.hero{background:var(--bg);padding-top:18px;padding-bottom:10px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0 4px;font-size:15px;color:var(--mute)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;color:var(--ink);background:transparent;border:0;padding:10px 14px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--sky);color:#06213a;font-weight:600}
+.seg button:focus-visible,.btn:focus-visible,input[type=range]:focus-visible,input[type=checkbox]:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.btn{font:inherit;font-size:15px;color:#06213a;background:var(--sky);border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:400}
+label.r{display:inline-flex;align-items:center;gap:10px;min-height:44px}
+input[type=range]{accent-color:var(--pink);width:min(240px,60vw);height:28px}
+input[type=checkbox]{accent-color:var(--pink);width:22px;height:22px}
+.read{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;color:var(--mute);margin-top:6px}
+.read b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#heroFig{height:clamp(420px,52vw,520px)}
+svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-size:13px;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.nav{position:sticky;top:0;z-index:5;background:var(--deep);border-block:1px solid var(--line)}
+.nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:6px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:10px 12px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover{background:var(--soft)}
+@media(max-width:900px){.nav{position:static}}
+.scroll{overflow-x:auto}
+.plate{border-top:1px solid var(--line)}
+.plate:nth-of-type(even){background:var(--deep)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.cols .stick{position:sticky;top:78px}
+.prose{max-width:70ch}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0}
+.box.pink{border-color:rgba(255,92,138,.55)}
+.box p:last-child{margin:0}
+.tag{color:var(--pink);font-weight:600}
+.cap{font-size:14px;color:var(--mute);margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 18px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td b{color:var(--sky)}
+.pic{background:#fff;border-radius:10px;padding:8px}
+.pic img{display:block;width:100%;height:auto}
+ol,ul{padding-left:22px;margin:0 0 14px}
+li{margin:4px 0}
+.katex{font-size:1.05em}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin:14px 0}
+.grid4 .box{margin:0}
+.grid4 h3{margin-top:0}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:900px){.top .wrap,.cols{grid-template-columns:minmax(0,1fr)}.cols .stick{position:static}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none;max-width:45%}#heroFig{height:560px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>Sổ tay giải thích: kiểm chứng mục tiêu Gauss đẳng hướng của LeJEPA</h1>
+      <p class="lead">Đi kèm báo cáo <b>“Isotropic Gaussian as a Training Signal, Not a Geometry”</b>. Sổ tay giải thích từng ký hiệu, nguồn gốc mỗi công thức, bốn mệnh đề kèm hình động, rồi đi qua từng thí nghiệm H1–H4.</p>
+    </div>
+    <p class="verdict">Kết luận một câu: \(\mathcal N(0,I)\) là một <b>tín hiệu huấn luyện</b> tốt, nhưng không phải <b>tính chất hình học</b> giải thích vì sao đặc trưng tốt.</p>
+  </div>
+</header>
+
+<section class="band hero" aria-labelledby="heroT">
+  <div class="wrap">
+    <h3 id="heroT" style="margin-top:0">SIGReg nhìn dữ liệu qua từng lát chiếu một chiều</h3>
+    <div class="ctrl">
+      <span class="seg" role="group" aria-label="Chọn đám mây điểm">
+        <button type="button" data-d="iso" aria-pressed="true">Gauss đẳng hướng</button>
+        <button type="button" data-d="aniso" aria-pressed="false">Gauss bất đẳng hướng</button>
+        <button type="button" data-d="mix" aria-pressed="false">Không Gauss, hiệp phương sai \(I\)</button>
+      </span>
+      <label class="r" for="ang">Hướng chiếu θ <input id="ang" type="range" min="0" max="179" step="1" value="20"></label>
+      <button type="button" class="btn ghost" id="play">Dừng quay</button>
+    </div>
+    <div class="fig" id="heroFig" role="img" aria-label="Đám mây điểm hai chiều, hướng chiếu đang quay, histogram của giá trị chiếu so với đường cong N(0,1), và khoảng cách EP, 2M theo từng góc"><svg id="heroSvg"></svg></div>
+    <div class="read" id="heroRead"></div>
+    <p class="cap">Mỗi bước huấn luyện, SIGReg rút \(M=512\) hướng ngẫu nhiên \(a\). Với mỗi hướng, nó so histogram của \(a^\top z\) với \(\mathcal N(0,1)\). Ở đám mây thứ ba, trung bình và phương sai theo <i>mọi</i> hướng đều đúng nên 2M (hồng) gần như bằng 0. EP (xanh) vẫn phát hiện được hình dạng hai đỉnh ở các hướng gần trục ngang. Trục dọc của biểu đồ dưới dùng thang log.</p>
+  </div>
+</section>
+
+<nav class="nav" aria-label="Mục lục"><div class="scroll">
+  <a href="#ban-do">Bản đồ</a><a href="#ky-hieu">Ký hiệu</a><a href="#nen-tang">Nền tảng</a><a href="#md1">Mệnh đề 1</a><a href="#md2">Mệnh đề 2</a><a href="#md12">Liên hệ 1–2</a><a href="#md3">Mệnh đề 3</a><a href="#md4">Mệnh đề 4</a><a href="#nguon">Nguồn công thức</a><a href="#thiet-lap">Thiết lập</a><a href="#h3">H3</a><a href="#h1">H1</a><a href="#h2">H2</a><a href="#h4">H4</a><a href="#ket">Kết luận</a>
+</div></nav>
+
+<main>
+<section class="band plate" id="ban-do"><div class="wrap">
+  <h2>Bốn giả thuyết, mỗi cái kiểm một tuyên bố của LeJEPA</h2>
+  <p class="prose">Mục tiêu \(\mathcal N(0,I)\) gộp ba tuyên bố tách được: <i>đẳng hướng</i> (chỉ liên quan mômen bậc hai), <i>Gauss</i> (ràng buộc mọi mômen bậc cao), và việc cái thực sự được tối ưu là một <i>ước lượng minibatch</i> của một khoảng cách. Báo cáo trình bày kết quả theo thứ tự H3 → H1 → H2 → H4. Sổ tay này cũng đi theo thứ tự đó.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Giả thuyết</th><th>Tuyên bố của LeJEPA bị kiểm</th><th>Lý thuyết</th><th>Thí nghiệm</th><th>Kết quả</th></tr></thead>
+    <tbody>
+      <tr><td>H1</td><td>Đẳng hướng là tối ưu cho linear probe (Lemma 1–2)</td><td>Mệnh đề 1, 2</td><td>Ridge trên đặc trưng bị đổi phổ: dữ liệu tổng hợp và backbone CIFAR-10</td><td>Chỉ là một prior. Làm trắng làm 1-shot giảm từ 53% xuống 20%</td></tr>
+      <tr><td>H2</td><td>Khớp toàn bộ phân phối tốt hơn khớp 2 mômen, nhờ hình dạng Gauss</td><td>Không có mệnh đề riêng</td><td>EP vs 2M vs EJB; Gauss hóa và phá Gauss sau huấn luyện</td><td>EP thắng 1.8–3.6 điểm, nhưng không nhờ hình dạng Gauss</td></tr>
+      <tr><td>H3</td><td>Độ chệch minibatch nhỏ, bỏ qua được</td><td>Mệnh đề 3, 4</td><td>Encoder tuyến tính; ablation kích thước chunk trên CIFAR-10</td><td>Co đúng \(1-1/n\); U-statistic sửa được, nhưng ở \(n\) nhỏ phương sai mới là vấn đề chính</td></tr>
+      <tr><td>H4</td><td>Loss huấn luyện dự đoán được độ chính xác</td><td>Mệnh đề 3 giải thích “sàn” của loss</td><td>Gộp loss và accuracy của 35 run</td><td>\(\rho\) từ −0.94 đến −0.985 trong một cấu hình; vỡ khi đổi ước lượng, đặt \(\lambda=0\), hoặc đổi dataset</td></tr>
+    </tbody></table></div>
+</div></section>
+
+<section class="band plate" id="ky-hieu"><div class="wrap">
+  <h2>Ký hiệu: mỗi chữ nghĩa là gì, và chữ nào bị dùng hai lần</h2>
+  <div class="cols">
+    <div>
+      <h3 style="margin-top:0">Dữ liệu, mô hình, loss</h3>
+      <div class="scroll"><table class="stack"><thead><tr><th>Ký hiệu</th><th>Nghĩa</th></tr></thead><tbody>
+        <tr><td>\(x,\;x_v\)</td><td>Ảnh gốc; view thứ \(v\) sau augmentation</td></tr>
+        <tr><td>\(V\)</td><td>Số view mỗi ảnh (bài dùng \(V=4\))</td></tr>
+        <tr><td>\(f_\theta\)</td><td>Encoder: backbone ResNet-18 rồi projector, tham số \(\theta\)</td></tr>
+        <tr><td>\(z_v\in\mathbb R^K\)</td><td>Embedding của view \(v\). \(K=64\) ở projector, \(512\) ở backbone</td></tr>
+        <tr><td>\(\bar z\)</td><td>Trung bình embedding của các view của cùng một ảnh</td></tr>
+        <tr><td>\(P\)</td><td>Phân phối của embedding</td></tr>
+        <tr><td>\(n\)</td><td>Số mẫu dùng để tính SIGReg (cả batch, hoặc một chunk)</td></tr>
+        <tr><td>\(\lambda\)</td><td>Hệ số cân bằng giữa phần dự đoán và SIGReg trong loss LeJEPA</td></tr>
+      </tbody></table></div>
+      <h3>SIGReg và kiểm định</h3>
+      <div class="scroll"><table class="stack"><thead><tr><th>Ký hiệu</th><th>Nghĩa</th></tr></thead><tbody>
+        <tr><td>\(a,\ \lVert a\rVert=1\)</td><td>Hướng chiếu ngẫu nhiên. \(M=512\) hướng, rút lại ở mỗi bước</td></tr>
+        <tr><td>\(x_j=a^\top z_j\)</td><td>Giá trị chiếu một chiều của mẫu \(j\)</td></tr>
+        <tr><td>\(t\)</td><td>“Tần số”, biến của hàm đặc trưng. Code lấy \(t\in[0,3]\), 17 điểm</td></tr>
+        <tr><td>\(\varphi(t)=\mathbb E[e^{itX}]\)</td><td>Hàm đặc trưng của phân phối thật</td></tr>
+        <tr><td>\(\hat\varphi_n(t)\)</td><td>Hàm đặc trưng thực nghiệm \(\tfrac1n\sum_j e^{itx_j}\)</td></tr>
+        <tr><td>\(\psi(t)=e^{-t^2/2}\)</td><td>Hàm đặc trưng của \(\mathcal N(0,1)\), là đích cần khớp</td></tr>
+        <tr><td>\(w(t)=e^{-bt^2}\)</td><td>Trọng số; LeJEPA dùng \(b=\tfrac12\)</td></tr>
+        <tr><td>\(\mathrm{EP}_n\)</td><td>Thống kê Epps–Pulley trên \(n\) mẫu</td></tr>
+        <tr><td>\(L(P),\ B(P)\)</td><td>Khoảng cách “thật” tới \(\mathcal N(0,1)\), và số hạng chệch</td></tr>
+        <tr><td>V / U</td><td>Ước lượng giữ đường chéo (chệch) / bỏ đường chéo (không chệch)</td></tr>
+        <tr><td>2M, EJB</td><td>Kiểm định khớp 2 mômen / Jarque–Bera mở rộng (4 mômen)</td></tr>
+        <tr><td>\(s,\ s^\star\)</td><td>Độ lệch chuẩn của họ \(\mathcal N(0,s^2)\); giá trị tối ưu của nó</td></tr>
+      </tbody></table></div>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Linear probe và Mệnh đề 1–2</h3>
+      <div class="scroll"><table class="stack"><thead><tr><th>Ký hiệu</th><th>Nghĩa</th></tr></thead><tbody>
+        <tr><td>\(Z\in\mathbb R^{n\times K}\)</td><td>Ma trận đặc trưng huấn luyện probe; mỗi hàng là một ảnh</td></tr>
+        <tr><td>\(W\in\mathbb R^{K\times K}\)</td><td>Ma trận khả nghịch đổi tọa độ: \(Z'=ZW\), \(z'=W^\top z\)</td></tr>
+        <tr><td>\(\beta,\ b\)</td><td>Hệ số và bias của probe tuyến tính</td></tr>
+        <tr><td>\(\Sigma=U\Lambda U^\top\)</td><td>Hiệp phương sai của đặc trưng và phân rã trị riêng</td></tr>
+        <tr><td>\(\lambda_k\)</td><td>Trị riêng thứ \(k\): phương sai dọc trục chính \(k\)</td></tr>
+        <tr><td>\(\gamma\)</td><td>Số mũ đổi phổ \(\lambda_k\to\lambda_k^\gamma\). \(0\) = làm trắng, \(1\) = giữ nguyên</td></tr>
+        <tr><td>\(\beta^\star,\ \varepsilon,\ \sigma^2\)</td><td>Hệ số thật, nhiễu, phương sai nhiễu trong \(y=Z\beta^\star+\varepsilon\)</td></tr>
+        <tr><td>\(\Omega,\ \tau^2\)</td><td>Hình dạng và độ lớn prior thật: \(\beta^\star\sim\mathcal N(0,\tau^2\Omega)\)</td></tr>
+        <tr><td>\(\operatorname{tr}\)</td><td>Vết (trace): tổng đường chéo, bằng tổng trị riêng</td></tr>
+        <tr><td>\(\operatorname{Var}(\hat\beta)\)</td><td>Ma trận hiệp phương sai của hệ số ước lượng</td></tr>
+        <tr><td>\(\mathbb E[\cdot]\)</td><td>Kỳ vọng</td></tr>
+        <tr><td>\(\propto,\ \coloneqq,\ ^\top\)</td><td>Tỉ lệ với; định nghĩa là; chuyển vị</td></tr>
+        <tr><td>\(O(n^{-2})\)</td><td>Phần còn lại nhỏ cỡ \(C/n^2\) khi \(n\) lớn</td></tr>
+      </tbody></table></div>
+      <div class="box pink">
+        <p><span class="tag">Chữ bị dùng hai nghĩa.</span> Khi bảo vệ báo cáo, nên chủ động nói rõ:</p>
+        <ul>
+          <li>\(\lambda\): hệ số của LeJEPA, hệ số phạt ridge (Mệnh đề 2), và \(\lambda_k\) là trị riêng (H1). Ngữ cảnh luôn phân biệt được; trị riêng luôn có chỉ số \(k\).</li>
+          <li>\(b\): bias của probe (Mệnh đề 1), và tham số của trọng số \(w(t)=e^{-bt^2}\) (Mệnh đề 3).</li>
+          <li>\(a\): hướng chiếu (mục 2), và trong chứng minh Mệnh đề 3 là viết tắt \(a=b+1\).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band plate" id="nen-tang"><div class="wrap">
+  <h2>Nền tảng: LeJEPA thay mọi mẹo chống sụp đổ bằng một phân phối đích</h2>
+  <div class="cols">
+    <div class="prose">
+      <h3 style="margin-top:0">1. Loss của LeJEPA</h3>
+      $$\mathcal L=\frac{1-\lambda}{V}\sum_{v=1}^{V}\lVert\bar z-z_v\rVert^2+\frac{\lambda}{V}\sum_{v=1}^{V}\mathrm{SIGReg}\big(\{z_{v,i}\}_{i=1}^{n}\big)$$
+      <p>Số hạng đầu bắt mọi view “dự đoán” trung bình của chúng. Riêng số hạng này có nghiệm tầm thường: mọi ảnh cùng một embedding (<i>sụp đổ</i>). Số hạng thứ hai đẩy phân phối \(P\) về \(\mathcal N(0,I_K)\), nên không thể sụp đổ. <span class="tag">Nguồn:</span> LeJEPA (Balestriero & LeCun, 2025), Phương trình (1) trong báo cáo.</p>
+      <h3>2. Hàm đặc trưng</h3>
+      <p>\(\varphi(t)=\mathbb E[e^{itX}]=\mathbb E[\cos tX]+i\,\mathbb E[\sin tX]\). Hàm đặc trưng <b>xác định duy nhất</b> phân phối (định lý duy nhất của Lévy). Vì vậy so hai phân phối cũng là so hai hàm đặc trưng. Ba tính chất được dùng liên tục:</p>
+      <ul>
+        <li>\(|\varphi(t)|\le 1\), nên gradient của EP luôn bị chặn;</li>
+        <li>với \(\mathcal N(0,s^2)\): \(\varphi_s(t)=e^{-s^2t^2/2}\), là số thực;</li>
+        <li>nếu \(X_j, X_k\) độc lập thì \(\mathbb E[e^{it(X_j-X_k)}]=\varphi(t)\overline{\varphi(t)}=|\varphi(t)|^2\).</li>
+      </ul>
+      <h3>3. Định lý Cramér–Wold: vì sao chỉ cần chiếu 1 chiều</h3>
+      <p>Hai phân phối trên \(\mathbb R^K\) trùng nhau khi và chỉ khi <i>mọi</i> phép chiếu \(a^\top z\) của chúng trùng nhau. Do đó \(P=\mathcal N(0,I)\) khi và chỉ khi \(a^\top z\sim\mathcal N(0,1)\) với mọi \(\lVert a\rVert=1\). SIGReg không kiểm được “mọi” hướng, nên mỗi bước rút ngẫu nhiên 512 hướng (hình đầu trang), và qua nhiều bước thì phủ dần các hướng. <span class="tag">Nguồn:</span> Cramér & Wold (1936).</p>
+    </div>
+    <div class="prose">
+      <h3 style="margin-top:0">4. Kiểm định Epps–Pulley</h3>
+      $$\mathrm{EP}_n=n\int_{-\infty}^{\infty}w(t)\,\big|\hat\varphi_n(t)-\psi(t)\big|^2\,dt,\qquad w(t)=e^{-t^2/2}$$
+      <p>Đây là khoảng cách \(L^2\) có trọng số giữa hàm đặc trưng mẫu và hàm đặc trưng của \(\mathcal N(0,1)\). Trọng số \(w\) làm hai việc: nhấn vào vùng \(t\) nhỏ, nơi hàm đặc trưng chứa thông tin về hình dạng chính, và làm tích phân hội tụ. Hệ số \(n\) là quy ước của thống kê kiểm định: nếu dữ liệu đúng là Gauss thì \(n\cdot\)khoảng cách hội tụ về một phân phối cố định. Code chính thức tính tích phân bằng quy tắc hình thang 17 điểm trên \(t\in[0,3]\). <span class="tag">Nguồn:</span> Epps & Pulley (1983); cách dùng trong SIGReg lấy từ LeJEPA.</p>
+      <h3>5. Hai kiểm định để so sánh</h3>
+      <p><b>2M</b> chỉ khớp trung bình và phương sai của mỗi hướng chiếu. Trong code: \(\bar x^2/(s^2/n)+(s^2-1)^2/(2/(n-1))\). Khi đúng với mọi hướng, điều này tương đương \(\mathbb E[z]=0\) và \(\operatorname{Cov}(z)=I\). Đây chính là kiểu ràng buộc của VICReg. Ở hình đầu trang, 2M không phân biệt được đám mây thứ ba với Gauss.</p>
+      <p><b>EJB</b> cộng thêm số hạng Jarque–Bera: \(\tfrac n6\big(S^2+\tfrac14(\kappa-3)^2\big)\), với \(S\) là độ lệch (skewness) và \(\kappa\) là độ nhọn (kurtosis). Nó khớp 4 mômen. <span class="tag">Nguồn:</span> Jarque & Bera (1980); cả hai kiểm định đều có trong code chính thức của LeJEPA.</p>
+      <h3>6. Hai lập luận của LeJEPA cho \(\mathcal N(0,I)\)</h3>
+      <ul>
+        <li><b>Linear probe</b> (Lemma 1–2): bất đẳng hướng làm tăng độ chệch của ridge và \(\operatorname{tr}(\operatorname{Var}(\hat\beta))\) của OLS. Lập luận này chỉ nói về mômen bậc hai. H1 kiểm nó.</li>
+        <li><b>kNN và kernel probe</b> (Theorem 7–8): độ chệch tích phân bị chặn bởi thông tin Fisher của \(P\). Ở cùng tổng phương sai \(\operatorname{tr}(\operatorname{Cov}(z))\), Gauss đẳng hướng có thông tin Fisher nhỏ nhất. Chỉ lập luận này chọn ra đúng phân phối Gauss. H2 kiểm nó.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band plate" id="md1"><div class="wrap">
+  <h2>Mệnh đề 1: không có regularization thì hình dạng đặc trưng không quan trọng</h2>
+  <div class="cols">
+    <div class="prose">
+      <div class="box">
+        <p><b>Phát biểu.</b> Cho \(Z'=ZW\) với \(W\) khả nghịch cỡ \(K\times K\). Nếu \(Z^\top Z\) khả nghịch (\(n\ge K\)) và hàm mất mát chỉ phụ thuộc tham số qua dự đoán (bình phương tối thiểu, logistic, softmax cross-entropy), thì nghiệm tối ưu trên \(Z'\) là \((W^{-1}\beta,b)\), với \((\beta,b)\) là nghiệm tối ưu trên \(Z\). Hai probe cho cùng dự đoán trên mọi điểm test.</p>
+      </div>
+      <h3>Chứng minh trong ba dòng</h3>
+      <ol>
+        <li><b>Đẳng thức then chốt:</b> \((W^\top z)^\top W^{-1}\beta=z^\top WW^{-1}\beta=z^\top\beta\). Mỗi bộ phân loại trên \(Z\) có một “bản sao” trên \(Z'\) cho dự đoán y hệt.</li>
+        <li><b>Song ánh:</b> \(\beta\mapsto W^{-1}\beta\) đảo ngược được, nên hai bên biểu diễn <i>cùng một tập hàm dự đoán</i>. Chỉ tọa độ của tham số là khác.</li>
+        <li><b>Loss chỉ nhìn dự đoán:</b> \(L'(W^{-1}\beta,b)=L(\beta,b)\). Cực tiểu hóa cùng một hàm trên cùng một tập thì nghiệm tương ứng với nhau. □</li>
+      </ol>
+      <p>Điều kiện \(n\ge K\) làm nghiệm bình phương tối thiểu <i>duy nhất</i>, nên “probe học được” không phụ thuộc vào thuật toán giải. Khi \(n\lt K\) thì có vô số nghiệm nội suy. Gradient descent bắt đầu từ 0 trả về nghiệm có chuẩn nhỏ nhất, và chuẩn thì phụ thuộc tọa độ, vì \((ZW)^{+}y\ne W^{-1}Z^{+}y\).</p>
+      <h3>Vì sao mệnh đề này phản biện Lemma 2 của LeJEPA</h3>
+      <p>Lemma 2 so sánh \(\operatorname{tr}(\operatorname{Var}(\hat\beta))\), tức tổng phương sai của các <i>hệ số</i>. Khi đổi tọa độ, \(\hat\beta'=W^{-1}\hat\beta\), nên \(\operatorname{Var}(\hat\beta')=W^{-1}\operatorname{Var}(\hat\beta)W^{-\top}\) và vết thay đổi. Nhưng dự đoán \(z'^\top\hat\beta'=z^\top\hat\beta\) thì giữ nguyên. So phương sai hệ số giữa hai hệ tọa độ giống như so một độ dài đo bằng cm với chính nó đo bằng inch.</p>
+      <h3>Trong thực tế, đổi tọa độ xảy ra khi nào</h3>
+      <ul>
+        <li>Chuẩn hóa từng chiều trước khi huấn luyện probe (\(W=\mathrm{diag}(1/\sigma_k)\)). Probe của báo cáo làm đúng như vậy.</li>
+        <li>PCA-whitening (\(W=\Sigma^{-1/2}\)); BatchNorm không có tham số affine đặt trước lớp tuyến tính.</li>
+        <li>Đổi phổ có chủ ý trong H1: \(W=U\Lambda^{(\gamma-1)/2}U^\top\).</li>
+        <li><b>Không phải</b> đổi tọa độ: chuẩn hóa L2 từng mẫu, ReLU, giảm chiều (\(W\) không vuông).</li>
+      </ul>
+    </div>
+    <div class="stick">
+      <div class="ctrl">
+        <label class="r" for="tW">Mức làm trắng \(t\) <input id="tW" type="range" min="0" max="1" step="0.01" value="0"></label>
+        <label class="r" for="rid"><input id="rid" type="checkbox" checked> Thêm ridge, 2 ảnh/lớp</label>
+      </div>
+      <div class="fig" id="p1Fig" style="height:380px" role="img" aria-label="Hai lớp điểm, biến đổi từ tọa độ gốc sang tọa độ đã làm trắng; đường biên OLS đi theo các điểm, đường biên ridge ít mẫu thì thay đổi"><svg id="p1Svg"></svg></div>
+      <div class="read" id="p1Read"></div>
+      <p class="cap">\(W_t=\mathrm{diag}(\sigma_1^{-t},\sigma_2^{-t})\): \(t=0\) là tọa độ gốc, \(t=1\) là đã làm trắng. Nhãn nằm trên trục ngang (phương sai lớn). Trục dọc chỉ là nhiễu nhỏ. <b>Đường trắng</b> là OLS trên toàn bộ 400 điểm: nó di chuyển cùng các điểm, nên độ chính xác không đổi (Mệnh đề 1). <b>Đường hồng</b> là ridge (\(\lambda=1\)) học từ 4 điểm có viền. Độ chính xác của nó, lấy trung bình qua 300 lần rút, giảm khi làm trắng. Đó là Mệnh đề 2.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band plate" id="md2"><div class="wrap">
+  <h2>Mệnh đề 2: ridge trên một hệ tọa độ chính là một prior về bài toán</h2>
+  <div class="cols">
+    <div class="prose">
+      <div class="box">
+        <p><b>Phát biểu.</b> Cho \(y=Z\beta^\star+\varepsilon\), \(\varepsilon\sim\mathcal N(0,\sigma^2I)\). Ridge với hệ số phạt \(\lambda\) trên \(Z'=ZW\) là trung bình hậu nghiệm của \(\beta^\star\) dưới prior \(\mathcal N\big(0,\tfrac{\sigma^2}{\lambda}WW^\top\big)\). Nếu prior thật là \(\beta^\star\sim\mathcal N(0,\tau^2\Omega)\), thì rủi ro Bayes của ridge (đã chọn \(\lambda\) tốt nhất) nhỏ nhất khi \(WW^\top\propto\Omega\).</p>
+      </div>
+      <h3>Bước 1: viết ridge trên \(Z'\) về tọa độ gốc</h3>
+      <p>Đặt \(\beta=W\beta'\):</p>
+      $$\lVert y-ZW\beta'\rVert^2+\lambda\lVert\beta'\rVert^2=\underbrace{\lVert y-Z\beta\rVert^2}_{\text{không đổi (MĐ 1)}}+\underbrace{\lambda\,\beta^\top(WW^\top)^{-1}\beta}_{\text{phụ thuộc }W}$$
+      <h3>Bước 2: đọc theo kiểu Bayes</h3>
+      <p>Với likelihood \(\mathcal N(Z\beta,\sigma^2I)\) và prior \(\mathcal N(0,P)\), lấy \(-2\sigma^2\log(\text{hậu nghiệm})\) và bỏ hằng số, ta được \(\lVert y-Z\beta\rVert^2+\sigma^2\beta^\top P^{-1}\beta\). So với Bước 1: \(P=\tfrac{\sigma^2}{\lambda}WW^\top\). Ridge là ước lượng MAP. Hậu nghiệm là Gauss, nên MAP trùng với trung bình hậu nghiệm. <span class="tag">Nguồn:</span> cách nhìn ridge như MAP là kết quả kinh điển (Hoerl & Kennard 1970; Bishop 2006, §3.3).</p>
+      <h3>Bước 3: khi nào là tối ưu</h3>
+      <p>Với loss bình phương, ước lượng Bayes <i>duy nhất</i> là trung bình hậu nghiệm dưới prior thật (Lehmann & Casella 1998). Ridge đạt được nó khi và chỉ khi \(\tfrac{\sigma^2}{\lambda}WW^\top=\tau^2\Omega\). \(\lambda\) chỉnh được tỉ lệ, nên điều kiện thật sự chỉ là \(WW^\top\propto\Omega\). Kết luận đúng cho mọi loss bậc hai, kể cả sai số dự đoán.</p>
+      <h3>Diễn giải: nhãn nằm trên hướng nào?</h3>
+      <p>Trong hệ trục chính, hướng \(k\) đóng góp vào phương sai nhãn một lượng \(\lambda_k\Omega_{kk}\). Đổi phổ thành \(\lambda_k^\gamma\) tương đương với giả định đóng góp đó \(\propto\lambda_k^\gamma\):</p>
+      <ul>
+        <li>\(\gamma=0\) (làm trắng): mọi hướng đóng góp như nhau, kể cả hướng nhiễu nhỏ.</li>
+        <li>\(\gamma=1\) (gốc): hướng có phương sai lớn mang nhiều tín hiệu hơn, tỉ lệ thuận với \(\lambda_k\).</li>
+        <li>\(\gamma=2\): tín hiệu tập trung vào các hướng lớn còn mạnh hơn nữa.</li>
+      </ul>
+      <p>Lemma 1 của LeJEPA đặt \(\beta^\star\) lên hướng có phương sai <i>nhỏ nhất</i>. Đó là trường hợp xấu nhất, và đẳng hướng là lựa chọn an toàn kiểu minimax cho trường hợp đó, không phải lựa chọn tối ưu nói chung.</p>
+    </div>
+    <div class="stick">
+      <div class="ctrl">
+        <span class="seg" role="group" aria-label="Chọn gamma" id="gSeg">
+          <button type="button" data-g="0" aria-pressed="false">γ = 0</button>
+          <button type="button" data-g="0.5" aria-pressed="false">γ = 0.5</button>
+          <button type="button" data-g="1" aria-pressed="true">γ = 1</button>
+          <button type="button" data-g="2" aria-pressed="false">γ = 2</button>
+        </span>
+      </div>
+      <div class="fig" id="p2Fig" style="height:330px" role="img" aria-label="Thanh cho mỗi hướng chính: ridge giữ lại bao nhiêu phần của hướng đó; ba hướng đầu mang nhãn"><svg id="p2Svg"></svg></div>
+      <div class="read" id="p2Read"></div>
+      <p class="cap">Mỗi thanh là một hướng chính, xếp từ phương sai lớn nhất (trái) đến nhỏ nhất (phải). Chiều cao là phần ridge “giữ lại” của hướng đó: \(m v_k/(m v_k+\lambda)\), với \(v_k\propto\lambda_k^\gamma\) và tổng giữ cố định. Thanh hồng là các hướng mang nhãn. Phổ ở đây chỉ là minh họa (\(\lambda_k\propto k^{-1.3}\)). Còn số độ chính xác bên dưới là số đo thật trên backbone EP (Bảng 2).</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band plate" id="md12"><div class="wrap">
+  <h2>Mệnh đề 1 và 2 là hai nửa của cùng một hàm mục tiêu</h2>
+  <div class="grid4">
+    <div class="box"><h3>Tách làm đôi</h3><p>Loss của ridge gồm phần <b>khớp dữ liệu</b>, không đổi khi đổi tọa độ (Mệnh đề 1), và phần <b>phạt</b>, chứa toàn bộ ảnh hưởng của hình dạng (Mệnh đề 2).</p></div>
+    <div class="box"><h3>Giới hạn \(\lambda\to0\)</h3><p>Prior \(\mathcal N(0,\tfrac{\sigma^2}{\lambda}WW^\top)\) trở nên phẳng, nghiệm về OLS, không còn phụ thuộc \(W\): ta quay lại Mệnh đề 1. Khi \(n\to\infty\) cũng vậy, vì dữ liệu lấn át prior. Cột “all” của Bảng 2 phẳng theo \(\gamma\).</p></div>
+    <div class="box"><h3>Khi \(n\lt K\)</h3><p>Có những hướng dữ liệu không nói gì (không gian null của \(Z\)). Ở đó prior quyết định, dù \(\lambda\) nhỏ đến đâu. Giới hạn \(\lambda\to0^+\) của ridge chính là nghiệm chuẩn nhỏ nhất mà gradient descent trả về. “Implicit bias” là Mệnh đề 2 ở giới hạn.</p></div>
+    <div class="box"><h3>Chỉ có phổ là quan trọng</h3><p>Nếu \(W\) là phép xoay thì \(WW^\top=I\), nên prior không đổi: không có tác dụng gì, kể cả với ridge. Chỉ phần co giãn trị riêng mới có tác dụng. Vì vậy H1 đổi phổ chứ không xoay.</p></div>
+  </div>
+</div></section>
+
+<section class="band plate" id="md3"><div class="wrap">
+  <h2>Mệnh đề 3: SIGReg minibatch đẩy embedding về \(\mathcal N(0,s^{\star2})\) với \(s^\star\approx1-1/n\)</h2>
+  <div class="cols">
+    <div class="prose">
+      <h3 style="margin-top:0">Độ chệch đến từ đường chéo</h3>
+      $$|\hat\varphi_n(t)|^2=\frac1{n^2}\sum_{j}\sum_{k}\cos\big(t(x_j-x_k)\big)$$
+      <p>Có \(n\) số hạng đường chéo (\(j=k\)), mỗi số hạng bằng \(\cos0=1\) bất kể dữ liệu là gì. \(n(n-1)\) số hạng còn lại mỗi số hạng có kỳ vọng \(|\varphi|^2\). Lấy kỳ vọng hai vế:</p>
+      $$\mathbb E\big[|\hat\varphi_n|^2\big]=|\varphi|^2+\frac{1-|\varphi|^2}{n}$$
+      <p>Phần thực \(\mathrm{Re}\,\hat\varphi_n\) tuyến tính theo dữ liệu nên không chệch. Đưa vào EP rồi chia cho \(n\) (Theorem 6 của LeJEPA):</p>
+      $$\frac{\mathbb E[\mathrm{EP}_n]}{n}=\underbrace{\int w\,|\varphi-\psi|^2dt}_{L(P)}+\frac1n\underbrace{\int w\,(1-|\varphi|^2)\,dt}_{B(P)}$$
+      <p>\(B(P)\ge0\) và chỉ bằng 0 khi \(P\) dồn hết vào một điểm. Vì vậy \(B\) <b>thưởng cho sự co cụm</b>. LeJEPA coi số hạng này không đáng kể, nhưng không tính cực tiểu bị dịch đi bao nhiêu.</p>
+      <div class="box">
+        <p><b>Phát biểu.</b> Với \(w(t)=e^{-bt^2}\) và \(P_s=\mathcal N(0,s^2)\), giá trị \(s\) cực tiểu hóa \(L(P_s)+B(P_s)/n\) là</p>
+        $$s^\star(n)=1-\frac{2(1+b)}{3n}+O(n^{-2}).$$
+        <p>Với \(b=\tfrac12\) của LeJEPA, hệ số đúng bằng 1, nên \(s^\star\approx1-1/n\).</p>
+      </div>
+      <p><b>Vì sao chỉ cần xét họ \(\mathcal N(0,s^2)\).</b> Nếu \(z\sim\mathcal N(0,s^2I)\) thì <i>mọi</i> \(a^\top z\sim\mathcal N(0,s^2)\). Mọi hướng cho cùng một giá trị, nên bài toán \(K\) chiều thu về bài toán một tham số.</p>
+      <h3>Chứng minh</h3>
+      <p>Đặt \(\varphi_s(t)=e^{-s^2t^2/2}\) và \(a=b+1\).</p>
+      <ol>
+        <li><b>Đáy bát:</b> tại \(s=1\) thì \(\varphi_s=\psi\), nên \(L'(1)=0\) và \(L''(1)=2\int t^4e^{-at^2}dt\gt0\).</li>
+        <li><b>Mặt dốc:</b> \(B'(1)=2\int t^2e^{-at^2}dt\gt0\). Giảm \(s\) thì \(B\) giảm.</li>
+        <li><b>Mômen Gauss:</b> \(\int t^2e^{-at^2}=\tfrac1{2a}\sqrt{\pi/a}\) và \(\int t^4e^{-at^2}=\tfrac3{4a^2}\sqrt{\pi/a}\). Suy ra \(B'(1)/L''(1)=2a/3\), bằng 1 khi \(b=\tfrac12\).</li>
+        <li><b>Dời cực tiểu:</b> khai triển \(F'(s)=L'(s)+B'(s)/n=0\) quanh \(s=1\), với \(\delta=s-1\): \(L''(1)\delta+B'(1)/n+O(\delta^2+\delta/n)=0\). Suy ra \(\delta=-\tfrac{2a}{3n}+O(n^{-2})\). Vì \(\delta\sim1/n\), các số hạng bỏ đi có cỡ \(1/n^2\). Định lý hàm ẩn đảm bảo khai triển này hợp lệ. □</li>
+      </ol>
+      <p>Với \(w\) Gauss, cả hai số hạng có dạng đóng, và hình bên dùng đúng các công thức này:</p>
+      $$L(s)=\sqrt\pi\Big[\tfrac1{\sqrt{b+s^2}}-\tfrac2{\sqrt{b+(s^2+1)/2}}+\tfrac1{\sqrt{b+1}}\Big],\quad B(s)=\sqrt\pi\Big[\tfrac1{\sqrt b}-\tfrac1{\sqrt{b+s^2}}\Big]$$
+      <h3>Độ co này có quan trọng không</h3>
+      <ul>
+        <li>Với linear probe và kNN cosine thì gần như không, vì co đều là \(W=sI\) (Mệnh đề 1) và cosine bỏ qua độ dài.</li>
+        <li>Nhưng đích thật của loss không phải \(\mathcal N(0,I)\). Loss V còn có một “sàn” phụ thuộc \(n\), nên không so được giá trị loss giữa các \(n\) khác nhau (H4).</li>
+        <li>Mệnh đề chỉ xét trong họ Gauss. \(B\) thưởng cho co cụm theo mọi kiểu, không chỉ co theo tỉ lệ.</li>
+        <li>Khi huấn luyện thật, số hạng dự đoán cũng kéo embedding co lại. Đó là một lực riêng mà U-statistic không sửa được (H3).</li>
+      </ul>
+    </div>
+    <div class="stick">
+      <div class="ctrl">
+        <label class="r" for="nS">Kích thước batch \(n\) <input id="nS" type="range" min="0" max="11" step="1" value="4"></label>
+        <label class="r" for="bS">Trọng số \(b\) <input id="bS" type="range" min="0.1" max="2" step="0.05" value="0.5"></label>
+      </div>
+      <div class="fig" id="p3Fig" style="height:430px" role="img" aria-label="Trên: cái bát L(s) và mặt dốc B(s)/n. Dưới: tổng F(s) với điểm cực tiểu s sao dịch khỏi 1"><svg id="p3Svg"></svg></div>
+      <div class="read" id="p3Read"></div>
+      <p class="cap"><b>Cái bát đặt trên mặt dốc.</b> \(L\) là cái bát có đáy tại \(s=1\), dạng bậc hai: \(\tfrac12L''\delta^2\). \(B/n\) là mặt dốc nhẹ nghiêng về phía \(s\) nhỏ, dạng bậc nhất. Cộng lại thì đáy dịch đi một đoạn bằng “độ dốc chia độ cong”. Kéo \(n\) xuống nhỏ để thấy đáy trượt mạnh.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band plate" id="md4"><div class="wrap">
+  <h2>Mệnh đề 4: bỏ đường chéo thì hết chệch, chi phí không đổi</h2>
+  <div class="cols">
+    <div class="prose">
+      <div class="box">
+        <p><b>Phát biểu.</b> \(\dfrac{n|\hat\varphi_n|^2-1}{n-1}=\dfrac{1}{n(n-1)}\sum_{j\ne k}\cos\big(t(x_j-x_k)\big)\) là một U-statistic, có kỳ vọng đúng bằng \(|\varphi|^2\). Do đó</p>
+        $$\mathrm{EP}^{U}_n=n\int w(t)\Big[\tfrac{n|\hat\varphi_n(t)|^2-1}{n-1}-2\psi(t)\,\mathrm{Re}\,\hat\varphi_n(t)+\psi(t)^2\Big]dt$$
+        <p>thỏa \(\mathbb E[\mathrm{EP}^U_n]=nL(P)\), đạt cực tiểu theo kỳ vọng tại \(\mathcal N(0,1)\) với mọi \(n\ge2\), và tốn \(O(nM)\) như bản gốc.</p>
+      </div>
+      <h3>Chứng minh</h3>
+      <ol>
+        <li>\(n^2|\hat\varphi_n|^2=n+\sum_{j\ne k}\cos(t(x_j-x_k))\). Trừ phần đường chéo rồi chia cho số cặp \(n(n-1)\), ta được đẳng thức trên.</li>
+        <li>Với \(j\ne k\): \(\mathbb E[\cos(t(x_j-x_k))]=|\varphi(t)|^2\), vì hai mẫu độc lập.</li>
+        <li>Khai triển \(|\hat\varphi-\psi|^2=|\hat\varphi|^2-2\psi\,\mathrm{Re}\,\hat\varphi+\psi^2\) cần \(\psi\) là số thực, và \(\mathrm{Re}\,\hat\varphi\) vốn không chệch. Ghép lại: kỳ vọng của biểu thức trong ngoặc là \(|\varphi-\psi|^2\). □</li>
+      </ol>
+      <h3>Vì sao vẫn là \(O(n)\), và đây là toàn bộ thay đổi trong code</h3>
+<pre><code># V (gốc):  |φ̂ − ψ|² = c² + s² − 2ψc + ψ²
+err  = (c - phi).square() + s.square()
+# U (mới):  thay c² + s² = |φ̂|² bằng (n|φ̂|² − 1)/(n − 1)
+mod2 = (n * (c.square() + s.square()) - 1.0) / (n - 1.0)
+err  = mod2 - 2.0 * phi * c + phi.square()</code></pre>
+      <p>Tính tổng trên mọi cặp thì tốn \(O(n^2)\), nhưng đẳng thức ở bước 1 chỉ cần \(\hat\varphi_n\), vốn đã tính sẵn với chi phí \(O(n)\). Code nằm ở <code>src/lejepa_mini/sigreg.py</code>.</p>
+      <h3>Trực giác: hút về đích, đẩy nhau ra</h3>
+      <p>Với \(w\) Gauss, \(\int w\cos(tu)\,dt\propto e^{-u^2/(4b)}\). Do đó \(|\hat\varphi|^2\) trở thành tổng một kernel Gauss trên các cặp, tức <b>lực đẩy</b> giữa các điểm. Còn \(-2\psi\,\mathrm{Re}\,\hat\varphi\) là <b>lực hút</b> từng điểm về gần 0. Các số hạng đường chéo là hằng số, không tạo lực nào, nhưng vẫn chiếm chỗ trong mẫu số \(n^2\). Kết quả: lực đẩy của V yếu đi một hệ số \((n-1)/n\), và đám mây co lại. U trả lực đẩy về đúng trọng số. Nhìn theo cách này, EP chính là MMD² với kernel Gauss, và V/U là hai ước lượng chệch/không chệch của MMD (Gretton và cộng sự, 2012), một trường hợp của U-statistic Hoeffding (1948).</p>
+      <h3>Lưu ý</h3>
+      <ul>
+        <li><b>U có thể âm:</b> −0.11 và −0.28 trong Bảng 1. Một ước lượng không chệch của một đại lượng gần 0 thì phải dao động quanh 0. Gradient của kỳ vọng vẫn đúng.</li>
+        <li><b>U sửa độ chệch, không sửa phương sai:</b> phần \(|\hat\varphi|^2\) bị nhân \(n/(n-1)\), nên phương sai tăng khoảng \((n/(n-1))^2\) lần, tức 1.31 lần ở \(n=8\).</li>
+        <li><b>Miền tích phân hữu hạn:</b> code chỉ tích phân trên \([0,3]\). \(\mathcal N(0,1)\) vẫn đạt \(L=0\), nhưng không chắc là cực tiểu duy nhất. Vì vậy báo cáo viết “is minimized by”, không viết “uniquely”.</li>
+      </ul>
+    </div>
+    <div class="stick">
+      <div class="ctrl">
+        <label class="r" for="nU">\(n\) <input id="nU" type="range" min="2" max="32" step="1" value="4"></label>
+        <button type="button" class="btn" id="mcRun">Chạy</button>
+        <button type="button" class="btn ghost" id="mcClr">Xóa</button>
+      </div>
+      <div class="fig" id="p4Fig" style="height:330px" role="img" aria-label="Monte Carlo: trung bình của ước lượng V và U của |phi|^2 theo t, so với giá trị thật"><svg id="p4Svg"></svg></div>
+      <div class="read" id="p4Read"></div>
+      <div class="fig" id="pairFig" style="height:190px;min-height:0" role="img" aria-label="Ma trận cặp n nhân n, đường chéo tô hồng"><svg id="pairSvg"></svg></div>
+      <p class="cap">Trên: rút liên tục các batch \(n\) mẫu từ \(\mathcal N(0,1)\) và lấy trung bình các ước lượng của \(|\varphi(t)|^2\). Đường V (hồng) hội tụ về đường gạch \(|\varphi|^2+(1-|\varphi|^2)/n\), cao hơn giá trị thật (trắng). Đường U (xanh) hội tụ về đúng giá trị thật. Dưới: ma trận cặp \((j,k)\). V tính cả ô hồng trên đường chéo, U bỏ chúng đi.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band plate" id="nguon"><div class="wrap">
+  <h2>Mỗi công thức lấy từ đâu và được dùng ở đâu</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Công thức hoặc kết quả</th><th>Nguồn gốc</th><th>Dùng ở đâu</th></tr></thead>
+    <tbody>
+      <tr><td>Loss LeJEPA, SIGReg, quadrature 17 điểm trên \([0,3]\)</td><td>Balestriero & LeCun (2025), bài báo và code chính thức</td><td>Mục 2, toàn bộ thí nghiệm</td></tr>
+      <tr><td>Hàm đặc trưng xác định duy nhất phân phối</td><td>Định lý duy nhất của Lévy, sách xác suất chuẩn (ví dụ Billingsley, <i>Probability and Measure</i>)</td><td>Cơ sở của EP</td></tr>
+      <tr><td>Chiếu một chiều là đủ</td><td>Cramér & Wold (1936)</td><td>Lý do SIGReg chiếu ngẫu nhiên</td></tr>
+      <tr><td>Thống kê \(\mathrm{EP}_n\)</td><td>Epps & Pulley (1983), <i>Biometrika</i></td><td>Phương trình (2)</td></tr>
+      <tr><td>Thống kê Jarque–Bera \(\tfrac n6(S^2+\tfrac14(\kappa-3)^2)\)</td><td>Jarque & Bera (1980)</td><td>Kiểm định EJB (H2)</td></tr>
+      <tr><td>\(\mathbb E[|\hat\varphi_n|^2]=|\varphi|^2+(1-|\varphi|^2)/n\)</td><td>Tính trực tiếp từ tổng cặp; dạng loss là Theorem 6 của LeJEPA</td><td>Phương trình (3), Mệnh đề 3</td></tr>
+      <tr><td>\(\int t^{2k}e^{-at^2}dt\), \(\int e^{-ct^2}\cos(tu)\,dt=\sqrt{\pi/c}\,e^{-u^2/(4c)}\)</td><td>Tích phân Gauss chuẩn</td><td>Chứng minh Mệnh đề 3; trực giác kernel ở Mệnh đề 4</td></tr>
+      <tr><td>Định lý hàm ẩn, khai triển Taylor</td><td>Giải tích</td><td>Số hạng \(O(n^{-2})\) trong Mệnh đề 3</td></tr>
+      <tr><td>U-statistic không chệch</td><td>Hoeffding (1948)</td><td>Mệnh đề 4</td></tr>
+      <tr><td>MMD chệch / không chệch</td><td>Gretton và cộng sự (2012), <i>JMLR</i></td><td>Mệnh đề 4</td></tr>
+      <tr><td>Ridge \(=\) MAP với prior Gauss</td><td>Hoerl & Kennard (1970); Bishop (2006), <i>PRML</i> §3.3</td><td>Mệnh đề 2</td></tr>
+      <tr><td>Ước lượng Bayes dưới loss bình phương là trung bình hậu nghiệm</td><td>Lehmann & Casella (1998), <i>Theory of Point Estimation</i></td><td>Mệnh đề 2</td></tr>
+      <tr><td>Gradient descent từ 0 trên mô hình tuyến tính hội tụ về nghiệm chuẩn nhỏ nhất</td><td>Kết quả chuẩn; xem Zhang và cộng sự (2017)</td><td>Ghi chú sau Mệnh đề 1</td></tr>
+      <tr><td>Effective rank \(=\exp\big(-\sum p_i\log p_i\big)\), \(p_i=\lambda_i/\sum\lambda\)</td><td>Roy & Vetterli (2007); trong <code>diagnostics.py</code></td><td>Bảng 3, 4</td></tr>
+      <tr><td>Gauss hóa lặp RBIG</td><td>Laparra, Camps-Valls & Malo (2011)</td><td>H2b</td></tr>
+      <tr><td>Hồi quy Nadaraya–Watson; kNN có trọng số nhiệt độ</td><td>Thống kê phi tham số; Caron và cộng sự (2021, DINO)</td><td>Các probe ở H2</td></tr>
+      <tr><td>Spearman \(\rho\), kiểm định \(t\) bắt cặp</td><td>Thống kê cơ bản</td><td>H2, H4</td></tr>
+    </tbody></table></div>
+  <p class="cap">Mệnh đề 1–4 là kết quả của báo cáo này. Các dòng trên là những viên gạch có sẵn mà các chứng minh dùng tới.</p>
+</div></section>
+
+<section class="band plate" id="thiet-lap"><div class="wrap">
+  <h2>Thiết lập chung: mọi thí nghiệm chỉ đổi một biến, phần còn lại giữ nguyên</h2>
+  <div class="cols">
+    <div class="prose">
+      <h3 style="margin-top:0">Huấn luyện</h3>
+      <ul>
+        <li><b>Mạng:</b> ResNet-18 với stem cho CIFAR (conv 3×3, bỏ max-pool). Projector \(512\to2048\to2048\to64\) có BatchNorm.</li>
+        <li><b>Tối ưu:</b> \(V=4\) view kiểu SimCLR, batch 256, AdamW với lr \(2\cdot10^{-3}\), weight decay 0.05, 5 epoch warm-up, cosine.</li>
+        <li><b>SIGReg:</b> \(M=512\) hướng, rút lại mỗi bước.</li>
+        <li><b>Chọn siêu tham số:</b> lr chọn từ \(\{5\cdot10^{-4},10^{-3},2\cdot10^{-3}\}\) qua pilot 20 epoch. \(\lambda\) chọn trên tập validation 5k, trong \(\{0.01,0.02,0.05,0.1,0.2\}\), với run 50 epoch. 0.02 tốt nhất cho EP và hòa với 0.01 cho 2M, nên mọi kiểm định dùng 0.02.</li>
+        <li><b>Dataset:</b> CIFAR-10, 100 epoch; CIFAR-100 để lặp lại kết quả.</li>
+        <li><b>Mốc sụp đổ:</b> với \(\lambda=0\), độ lệch chuẩn projector chỉ còn \(10^{-3}\), linear probe 40%.</li>
+      </ul>
+      <h3>Tài nguyên</h3>
+      <p>GPU T4 miễn phí trên Kaggle và Colab, khoảng 52 giây mỗi epoch (1.5 giờ cho 100 epoch), tổng khoảng 40–50 GPU-giờ. Bản cài đặt lại LeJEPA khoảng 900 dòng PyTorch, cho phép đổi độc lập kiểm định (EP/2M/EJB), ước lượng (V/U) và kích thước mẫu của SIGReg. 17 unit test so EP, 2M, EJB với code chính thức, và kiểm tra U không chệch cũng như độ chệch Theorem 6 dự đoán.</p>
+    </div>
+    <div class="prose">
+      <h3 style="margin-top:0">Đánh giá</h3>
+      <ul>
+        <li><b>Đóng băng</b> đặc trưng backbone (512 chiều) và projector (64 chiều) của ảnh gốc, không augmentation. Cách này đo chất lượng của biểu diễn, không đo khả năng fine-tune.</li>
+        <li><b>Linear probe:</b> logistic đa lớp trên đặc trưng đã chuẩn hóa, weight decay chọn trên validation, rồi huấn luyện lại trên đủ 50k ảnh.</li>
+        <li><b>Probe cục bộ:</b> kNN với \(k=20\) (vote cosine có trọng số nhiệt độ, hoặc đa số theo khoảng cách L2), và kernel Nadaraya–Watson. Lập luận Fisher của LeJEPA nói về loại probe này, nên cần đo riêng.</li>
+        <li><b>Chẩn đoán hình học:</b> effective rank của hiệp phương sai; sau khi làm trắng thì đo khoảng cách EP và \(|\)excess kurtosis\(|\) trung bình trên 512 hướng ngẫu nhiên. Kurtosis của Gauss bằng 3, nên excess kurtosis bằng 0 nghĩa là “giống Gauss” theo mômen bậc 4.</li>
+      </ul>
+      <h3>Thống kê</h3>
+      <p>So sánh chính dùng 3 seed, báo cáo trung bình ± độ lệch chuẩn. Kiểm định \(t\) <b>bắt cặp</b> theo seed (bậc tự do 2): seed \(i\) của EP so với seed \(i\) của 2M. Cách này loại bỏ dao động chung của từng seed. Với 3 seed, kiểm định chỉ đủ mạnh cho hiệu ứng lớn so với nhiễu, và các hiệu ứng ở H2 thuộc loại đó.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band plate" id="h3"><div class="wrap">
+  <h2>H3: ước lượng minibatch làm co embedding đúng như Mệnh đề 3 dự đoán</h2>
+  <div class="cols">
+    <div class="prose">
+      <h3 style="margin-top:0">Câu hỏi</h3>
+      <p>Độ chệch \(B(P)/n\) có nhỏ đến mức bỏ qua được không? Nếu không, nó làm hỏng điều gì?</p>
+      <h3>Thí nghiệm 1: encoder tuyến tính trên dữ liệu Gauss</h3>
+      <p>Huấn luyện một encoder tuyến tính chỉ bằng SIGReg (\(\lambda=1\)), 2000 bước, 2 seed. Ở đây không còn lực nào khác, nên độ lệch chuẩn cuối cùng cho thấy đúng đích mà loss nhắm tới.</p>
+      <ul>
+        <li>V-statistic đưa độ lệch chuẩn về \(1-1/n\), sai số không quá 0.006 với mọi \(n\) từ 4 đến 256.</li>
+        <li>U-statistic giữ ở \(1.000\pm0.005\).</li>
+        <li>Khi thêm số hạng dự đoán (LeJEPA tuyến tính với view có nhiễu), xuất hiện thêm một nguồn co thứ hai. Nó do lực kéo của số hạng dự đoán, cỡ 0.5–4% tùy \(\lambda\), lớn nhất ở \(\lambda=0.02\). U-statistic không sửa được phần này.</li>
+      </ul>
+      <h3>Thí nghiệm 2: ablation kích thước chunk trên CIFAR-10</h3>
+      <p><b>Thiết kế tách biến.</b> Batch tối ưu vẫn là 256. Chỉ SIGReg được tính trên các chunk rời nhau kích thước \(n\), lấy trung bình, rồi nhân với kích thước cả batch. Nhờ vậy số bước, nhiễu gradient của số hạng dự đoán và trọng số của phần \(L(P)\) đều không đổi. Chỉ số hạng \(B(P)/n\) thay đổi.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>\(n\)</th><th class="n">V: linear / kNN</th><th class="n">U: linear / kNN</th><th class="n">Số hạng SIGReg V / U</th></tr></thead>
+        <tbody>
+          <tr><td>8</td><td class="n">66.2 / 58.9</td><td class="n"><b>67.6 / 60.6</b></td><td class="n">32.1 / 0.35</td></tr>
+          <tr><td>16</td><td class="n">71.3 / 64.5</td><td class="n"><b>72.1 / 65.6</b></td><td class="n">16.6 / 0.15</td></tr>
+          <tr><td>32</td><td class="n">75.4 / 70.4</td><td class="n">75.4 / <b>70.9</b></td><td class="n">8.35 / 0.01</td></tr>
+          <tr><td>64</td><td class="n">77.8 / 74.1</td><td class="n"><b>78.7 / 74.5</b></td><td class="n">4.08 / −0.11</td></tr>
+          <tr><td>256</td><td class="n">83.1 / 80.7</td><td class="n">83.3 / 80.7</td><td class="n">0.77 / −0.28</td></tr>
+        </tbody></table></div>
+      <p class="cap">Bảng 1. 50 epoch, \(\lambda=0.05\), batch 256. \(n=16\) chạy 3 seed; các hàng khác 1 seed, nhiễu giữa các lần chạy khoảng 0.1 điểm.</p>
+    </div>
+    <div>
+      <div class="pic"><img src="fig/h3_toy.png" alt="Độ lệch chuẩn embedding sau huấn luyện encoder tuyến tính: V bám đường 1 trừ 1 chia n, U ở 1" loading="lazy"></div>
+      <p class="cap">Hình 1. Trái: chỉ có SIGReg; V bám đường chấm \(1-1/n\), U nằm ở 1. Phải: có thêm số hạng dự đoán, với ba giá trị \(\lambda\).</p>
+      <h3>Đọc kết quả</h3>
+      <ul>
+        <li><b>Dấu vân tay của \(B/n\):</b> từ \(n=8\) đến \(64\), số hạng SIGReg-V <i>giảm đúng một nửa mỗi khi \(n\) gấp đôi</i> (32.1 → 16.6 → 8.35 → 4.08), tức khoảng \(260/n\). Phần lớn giá trị loss V là độ chệch, không phải do embedding thiếu Gauss. U gần 0.</li>
+        <li><b>U không bao giờ tệ hơn V</b> và có ích nhất ở \(n\) nhỏ: +1.4 điểm linear ở \(n=8\), +0.9 ± 0.4 ở \(n=16\) (3 seed). Ở \(n=256\) thì như nhau.</li>
+        <li><b>Nhưng nguyên nhân chính không phải độ chệch:</b> cả V lẫn U đều tụt khoảng 17 điểm khi đi từ \(n=256\) xuống \(n=8\). Ở \(n\) nhỏ, <i>phương sai</i> của ước lượng mới là vấn đề lớn.</li>
+        <li><b>Ý nghĩa thực tế:</b> với batch 256 thì độ chệch chỉ khoảng 0.4%. Nó đáng kể khi SIGReg được tính riêng trên từng GPU với shard nhỏ, và lúc đó U là cách sửa miễn phí. Bản U của mình chậm hơn 10% (57 so với 52 giây mỗi epoch); đây là chi phí phụ của cách viết code, độ phức tạp không đổi.</li>
+      </ul>
+      <p class="cap"><span class="tag">Giới hạn:</span> ablation này dùng \(\lambda=0.05\) mặc định của LeJEPA, không phải 0.02 đã chọn. Phần lớn các hàng chỉ có 1 seed.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band plate" id="h1"><div class="wrap">
+  <h2>H1: đẳng hướng là một prior cho few-shot, không phải điều kiện tối ưu</h2>
+  <div class="cols">
+    <div class="prose">
+      <h3 style="margin-top:0">Thí nghiệm 1: dữ liệu tổng hợp, có lời giải đúng</h3>
+      <p>Lấy \(z\sim\mathcal N(0,I_{64})\) rồi đổi thành \(z'=\mathrm{diag}(\sqrt{\ell})\,z\), với \(\ell_k\propto k^{-\gamma}\) và tổng cố định. Như vậy \(\gamma=0\) là đẳng hướng, \(\gamma\) càng lớn thì càng bất đẳng hướng. Nhãn tuyến tính theo \(z\), nhiễu 0.5. Hệ số thật thuộc một trong ba loại: đẳng hướng, nằm trên 8 trục phương sai lớn nhất, hoặc nằm trên 8 trục nhỏ nhất. Excess risk của ridge được tính chính xác, lấy trung bình 300 lần lặp.</p>
+      <ul>
+        <li><b>Không regularization</b> (đường gạch, \(\lambda\to0\)): khi \(n\gt K\), rủi ro bằng nhau với mọi \(\gamma\). Đây là Mệnh đề 1.</li>
+        <li><b>Ridge đã chỉnh \(\lambda\)</b> (đường liền): thứ hạng đi theo prior thật, đúng như Mệnh đề 2.
+          <ul>
+            <li>Prior đẳng hướng: đẳng hướng là tốt nhất.</li>
+            <li>Tín hiệu trên trục lớn: bất đẳng hướng giảm rủi ro 4.5 lần ở \(n=32\) (0.64 → 0.14).</li>
+            <li>Tín hiệu trên trục nhỏ (trường hợp xấu nhất của LeJEPA): rủi ro tăng từ 0.65 lên 1.00.</li>
+          </ul>
+        </li>
+        <li>Mọi khác biệt thu hẹp dần khi \(n\) tăng.</li>
+      </ul>
+      <div class="pic"><img src="fig/h1_compact.png" alt="Excess risk của ridge theo n cho ba loại prior và nhiều mức gamma" loading="lazy"></div>
+      <p class="cap">Hình 2. \(K=64\). Đường liền: \(\lambda\) chỉnh cho từng điểm; đường gạch: \(\lambda\to0\).</p>
+    </div>
+    <div class="prose">
+      <h3 style="margin-top:0">Thí nghiệm 2: đặc trưng thật của backbone</h3>
+      <p>Dùng 6 mô hình 100 epoch (EP và 2M, mỗi loại 3 seed). Với \(\Sigma=U\Lambda U^\top\), đặc trưng được đổi thành \(U\Lambda^{(\gamma-1)/2}U^\top h\): \(\gamma=1\) giữ nguyên phổ, \(\gamma=0\) làm trắng. Một ridge classifier, với \(\lambda\) chọn bằng leave-one-out, học trên 1 hoặc 10 ảnh mỗi lớp (10 lần rút), hoặc trên đủ 50k ảnh.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>\(\gamma\)</th><th class="n">EP 1-shot</th><th class="n">EP 10-shot</th><th class="n">EP all</th><th class="n">2M 1-shot</th><th class="n">2M 10-shot</th><th class="n">2M all</th></tr></thead>
+        <tbody>
+          <tr><td>0 (làm trắng)</td><td class="n">20.2</td><td class="n">39.1</td><td class="n">86.2</td><td class="n">20.1</td><td class="n">38.2</td><td class="n">84.1</td></tr>
+          <tr><td>0.5</td><td class="n">41.4</td><td class="n">71.4</td><td class="n">86.1</td><td class="n">40.7</td><td class="n">68.7</td><td class="n">84.0</td></tr>
+          <tr><td>1 (gốc)</td><td class="n">52.7</td><td class="n">75.5</td><td class="n">86.1</td><td class="n">49.6</td><td class="n">75.6</td><td class="n">84.0</td></tr>
+          <tr><td>2</td><td class="n"><b>55.4</b></td><td class="n"><b>78.8</b></td><td class="n">86.1</td><td class="n"><b>50.1</b></td><td class="n"><b>76.5</b></td><td class="n">84.1</td></tr>
+        </tbody></table></div>
+      <p class="cap">Bảng 2. Trung bình 3 seed; độ lệch chuẩn ≤ 0.6.</p>
+      <h3>Đọc kết quả</h3>
+      <ul>
+        <li><b>Đủ nhãn:</b> độ chính xác không đổi theo \(\gamma\), lệch không quá 0.1 điểm. Mệnh đề 1 đúng trên dữ liệu thật.</li>
+        <li><b>Ít nhãn:</b> làm trắng có hại. 1-shot giảm từ 53% xuống 20%, 10-shot từ 76% xuống 39%.</li>
+        <li><b>Lý do nằm ở phổ:</b> ở mọi mô hình, 5% thành phần chính đầu tiên (26 trên 512) chứa 98.0–98.7% độ phân tán giữa các lớp. Tỉ số Fisher của từng thành phần có tương quan Spearman 0.87–0.89 với trị riêng. Nghĩa là nhãn nằm trên vài hướng có phương sai lớn, đúng trường hợp thuận lợi của Mệnh đề 2. Làm trắng dìm các hướng này xuống ngang với hàng trăm hướng nhiễu.</li>
+        <li><b>Lợi thế của EP nằm ở phổ:</b> EP hơn 2M ở 1-shot 3.1 điểm khi \(\gamma=1\) và 5.3 điểm khi \(\gamma=2\), nhưng biến mất khi \(\gamma=0\). Vậy lợi thế này được mang bởi cấu trúc phổ mà mạng học được.</li>
+      </ul>
+      <div class="box pink"><p><span class="tag">Điểm hay để nói khi bảo vệ:</span> đặc trưng backbone được huấn luyện với SIGReg lại <i>rất</i> bất đẳng hướng, và tính bất đẳng hướng đó có ích. SIGReg chỉ tác động lên projector, còn backbone nằm trước projector, nên backbone không bị ép tròn.</p></div>
+      <p class="cap"><span class="tag">Lưu ý:</span> thí nghiệm 2 dùng ridge classifier để khớp với lý thuyết. Linear probe ở các phần khác là logistic.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band plate" id="h2"><div class="wrap">
+  <h2>H2: khớp toàn bộ phân phối có ích, nhưng không nhờ hình dạng Gauss</h2>
+  <div class="cols">
+    <div class="prose">
+      <h3 style="margin-top:0">Thí nghiệm 1: EP vs 2M, 100 epoch, 3 seed</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Đo</th><th class="n">EP</th><th class="n">2M</th><th class="n">Δ</th><th class="n">p</th></tr></thead>
+        <tbody>
+          <tr><td>Backbone, linear</td><td class="n"><b>87.28 ± 0.32</b></td><td class="n">85.50 ± 0.17</td><td class="n">+1.78</td><td class="n">.007</td></tr>
+          <tr><td>Backbone, kNN cosine</td><td class="n"><b>86.53 ± 0.16</b></td><td class="n">84.11 ± 0.11</td><td class="n">+2.41</td><td class="n">.002</td></tr>
+          <tr><td>Backbone, kNN L2</td><td class="n"><b>85.22 ± 0.10</b></td><td class="n">83.21 ± 0.16</td><td class="n">+2.01</td><td class="n">.005</td></tr>
+          <tr><td>Backbone, kernel</td><td class="n"><b>86.07 ± 0.13</b></td><td class="n">83.90 ± 0.07</td><td class="n">+2.17</td><td class="n">.003</td></tr>
+          <tr><td>Projector, linear</td><td class="n"><b>84.67 ± 0.13</b></td><td class="n">81.87 ± 0.27</td><td class="n">+2.80</td><td class="n">.002</td></tr>
+          <tr><td>Projector, kNN cosine</td><td class="n"><b>84.59 ± 0.23</b></td><td class="n">81.04 ± 0.09</td><td class="n">+3.55</td><td class="n">.001</td></tr>
+          <tr><td>Effective rank backbone</td><td class="n">101.9 ± 0.9</td><td class="n">87.9 ± 1.2</td><td class="n">+13.9</td><td class="n">.002</td></tr>
+          <tr><td>|Excess kurtosis| projector</td><td class="n">0.33</td><td class="n">2.34 ± 0.23</td><td class="n"></td><td class="n"></td></tr>
+        </tbody></table></div>
+      <p class="cap">Bảng 3. CIFAR-10, ResNet-18, \(\lambda=0.02\). Δ và \(p\) từ kiểm định \(t\) bắt cặp theo seed.</p>
+      <ul>
+        <li>EP tốt hơn trên <b>mọi</b> probe và <b>mọi</b> seed: +1.8 điểm với linear, +2.0–2.4 với kNN/kernel trên backbone, +2.8–3.6 trên projector, nơi SIGReg tác động trực tiếp.</li>
+        <li>Projector của 2M khớp đúng 2 mômen nhưng rõ ràng không Gauss (|kurtosis| 2.34 so với 0.33). Backbone của EP có effective rank cao hơn (101.9 so với 87.9).</li>
+        <li>CIFAR-100 (1 seed) cho cùng thứ tự với khoảng cách lớn hơn: +2.2 linear, +3.2 kNN, +5.9 projector-linear.</li>
+        <li><b>Dự đoán ban đầu sai:</b> mình đoán hai kiểm định hòa ở linear probe và chỉ khác ở probe cục bộ. Thực tế EP thắng cả ở linear. Báo cáo ghi rõ điều này.</li>
+      </ul>
+      <h3>Thí nghiệm 2: khớp thêm mômen cũng không giúp</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>50 epoch, 1 seed</th><th class="n">EP</th><th class="n">2M</th><th class="n">EJB</th></tr></thead>
+        <tbody>
+          <tr><td>Backbone linear / kNN</td><td class="n"><b>84.4 / 82.7</b></td><td class="n">82.9 / 80.7</td><td class="n">78.1 / 75.3</td></tr>
+          <tr><td>Projector linear / kNN</td><td class="n"><b>80.5 / 80.2</b></td><td class="n">78.5 / 78.2</td><td class="n">72.6 / 74.6</td></tr>
+          <tr><td>Effective rank backbone</td><td class="n">61.5</td><td class="n">63.8</td><td class="n">49.2</td></tr>
+          <tr><td>|Excess kurtosis| projector</td><td class="n">0.33</td><td class="n">1.86</td><td class="n"><b>0.14</b></td></tr>
+        </tbody></table></div>
+      <p class="cap">Bảng 4. EJB cho projector Gauss nhất nhưng đặc trưng tệ nhất. Online probe ở epoch 10 đã thấp hơn (55% so với khoảng 68%). Điều này khớp với lập luận của LeJEPA rằng kiểm định dựa trên mômen có gradient không ổn định (Theorem 3–4).</p>
+    </div>
+    <div class="prose">
+      <h3 style="margin-top:0">Thí nghiệm 3 (H2b): đổi độ Gauss sau huấn luyện, giữ nguyên mọi thứ khác</h3>
+      <p><b>Ý tưởng.</b> Nếu hình dạng Gauss là nguyên nhân, thì Gauss hóa đặc trưng của 2M phải thu hẹp khoảng cách, và phá Gauss phải hại kNN nhiều hơn linear.</p>
+      <p><b>Cách làm:</b> làm trắng → áp một song ánh \(T\) → làm trắng lại → nhân \(\Sigma^{1/2}\). Hiệp phương sai và effective rank giữ nguyên, không mất thông tin nhãn. Chỉ hình dạng phân phối thay đổi.</p>
+      <ul>
+        <li><b>Phá Gauss:</b> quay ngẫu nhiên rồi áp \(\mathrm{sign}(u)|u|^p\), với \(p\in\{0.5,1.5,2,3\}\).</li>
+        <li><b>Gauss hóa:</b> RBIG 1, 3 hoặc 10 vòng (quay ngẫu nhiên rồi Gauss hóa từng biên).</li>
+      </ul>
+      <div class="pic"><img src="fig/h2b_proj.png" alt="Độ chính xác theo khoảng cách EP sau khi đổi độ Gauss của projector" loading="lazy"></div>
+      <p class="cap">Hình 3. Projector, trung bình ± độ lệch chuẩn qua 3 seed. Trục ngang là khoảng cách EP của đặc trưng đã làm trắng; bên trái là Gauss hơn. Điểm tô đặc là đặc trưng gốc.</p>
+      <h3>Cả hai dự đoán đều sai</h3>
+      <ul>
+        <li><b>Gauss hóa 2M bằng RBIG10:</b> projector 2M gần Gauss như của EP (|kurtosis| 1.85 → 0.41, khoảng cách EP 0.011 → 0.002). Nhưng kNN chỉ tăng 0.25 điểm (81.04 → 81.29), chưa tới 10% khoảng cách 3.5 điểm.</li>
+        <li><b>Phá Gauss mạnh (pow3):</b> hại <i>linear</i> nhiều hơn kNN (EP: −3.0 so với −1.5).</li>
+        <li><b>EP sau khi bị làm kém Gauss hơn cả 2M gốc</b> (pow2, |kurtosis| 0.89) vẫn hơn 2M 2.9 điểm kNN.</li>
+      </ul>
+      <div class="box"><p><b>Kết luận H2.</b> Lợi thế của EP nằm ở <i>đặc trưng mà mạng học được</i> khi EP là tín hiệu huấn luyện. Bằng chứng là effective rank cao hơn và cấu trúc phổ ở H1. Lợi thế không nằm ở hình dạng Gauss của embedding cuối cùng. Kết quả EJB nói cùng điều đó.</p></div>
+      <p class="cap"><span class="tag">Hai lưu ý về số liệu.</span> (1) Kurtosis của 2M gốc là 1.85 trong H2b nhưng 2.34 trong Bảng 3, vì hai con số đến từ hai script đo khác nhau (cách làm trắng và số hướng khác nhau); thứ tự EP &lt; 2M giữ nguyên. (2) Trên backbone 512 chiều, RBIG phá luôn kNN (86.5 → 76.6) vì trộn các hướng gần như rỗng vào cấu trúc lân cận. Nâng ngưỡng trị riêng khi làm trắng từ \(10^{-5}\) lên \(10^{-2}\) khôi phục phần lớn (82.1), nên chỉ kết luận từ projector.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band plate" id="h4"><div class="wrap">
+  <h2>H4: loss dự đoán độ chính xác, nhưng chỉ trong một cấu hình cố định</h2>
+  <div class="cols">
+    <div class="prose">
+      <h3 style="margin-top:0">Thiết kế</h3>
+      <p>Gộp loss huấn luyện và độ chính xác online-probe của mọi run CIFAR-10 tại mọi epoch có đánh giá (35 run). Đo Spearman \(\rho\) (tương quan thứ hạng, không cần quan hệ tuyến tính). LeJEPA chia loss cho \(\lambda^{\alpha}\) để so được các run có \(\lambda\) khác nhau, nên mình quét \(\alpha\).</p>
+      <h3>Kết quả</h3>
+      <ul>
+        <li>12 run EP dùng V-statistic trên cả batch (72 checkpoint): \(\rho=-0.94\), và \(-0.985\) khi \(\alpha=0.25\). Con số gần với báo cáo của LeJEPA (\(\rho\approx0.99\) với \(\alpha\approx0.4\)).</li>
+        <li>2M: \(\rho\) từ −0.98 lên −0.99 (\(\alpha=0.15\)).</li>
+        <li><b>Dự đoán ban đầu sai:</b> mình nghĩ số epoch tạo ra phần lớn tương quan. Thực tế, trong cùng một epoch, \(\rho\) vẫn là −0.83 trên mọi run EP, gần với −0.85 khi gộp.</li>
+      </ul>
+      <h3>Ba chỗ tương quan bị vỡ</h3>
+      <ol>
+        <li><b>Đổi ước lượng.</b> V trên chunk \(n\) có số hạng SIGReg khoảng \(260/n\): đó là độ chệch \(B(P)/n\) của Mệnh đề 3 nhân với kích thước batch. U thì gần 0. Ở \(n=16\), cả hai đạt 71–72% nhưng loss tổng là 0.9 so với 0.1.</li>
+        <li><b>\(\lambda=0\).</b> Loss khoảng \(10^{-6}\), thấp nhất trong mọi run, trong khi encoder đã sụp đổ và chỉ đạt 40%.</li>
+        <li><b>Đổi dataset.</b> Thêm 2 run CIFAR-100 (56–59% ở mức loss tương tự) làm \(|\rho|\) của nhóm full-batch giảm từ 0.94 xuống 0.67. Trường hợp này được phát hiện tình cờ, qua một lỗi trong script phân tích đã gộp nhầm hai dataset.</li>
+      </ol>
+    </div>
+    <div class="prose">
+      <div class="pic"><img src="fig/h4_compact.png" alt="Loss huấn luyện so với độ chính xác trên CIFAR-10, ba panel" loading="lazy"></div>
+      <p class="cap">Hình 4. (a) Mọi checkpoint EP, tô màu theo \(\lambda\), kích thước điểm theo epoch. (b) Các run 50 epoch cuối; tròn là V trên cả batch, tam giác là V hoặc U trên chunk. (c) \(-\rho\) giữa loss/\(\lambda^\alpha\) và độ chính xác, theo \(\alpha\); đường chấm là trong cùng một epoch.</p>
+      <div class="box"><p><b>Kết luận H4.</b> Loss LeJEPA là tín hiệu chọn mô hình tốt khi <i>ước lượng, dataset cố định và \(\lambda\gt0\)</i>. Nó không phải thước đo tuyệt đối của chất lượng biểu diễn. Mệnh đề 3 giải thích chỗ vỡ thứ nhất: loss V có một sàn \(B/n\) phụ thuộc \(n\).</p></div>
+      <p class="cap"><span class="tag">Giới hạn:</span> các ô cố định cả \(\lambda\) lẫn epoch chỉ có 4 run mỗi ô, quá ít để kết luận.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band plate" id="ket"><div class="wrap">
+  <h2>Kết luận và giới hạn: tín hiệu huấn luyện, không phải hình học</h2>
+  <div class="grid4">
+    <div class="box"><h3>Là tín hiệu huấn luyện thì tốt</h3><p>EP thắng khớp 2 mômen và khớp 4 mômen ở cùng ngân sách. Loss là tiêu chí chọn mô hình tốt trong một cấu hình.</p></div>
+    <div class="box"><h3>Là mô tả hình học thì gây hiểu lầm</h3><p>Backbone tốt thì bất đẳng hướng mạnh (H1). Đổi độ Gauss sau huấn luyện gần như không ảnh hưởng (H2). Embedding Gauss nhất, của EJB, lại tệ nhất.</p></div>
+    <div class="box"><h3>Ước lượng quan trọng hơn LeJEPA thừa nhận</h3><p>Độ chệch của V đúng bằng \(1/n\) trên độ lệch chuẩn, thấy được trong loss, và làm loss không so được giữa các \(n\) (H3, H4).</p></div>
+    <div class="box"><h3>Khuyến nghị thực hành</h3><p>Giữ EP. Dùng U-statistic khi SIGReg tính trên shard nhỏ. Chỉ so loss trong cùng một cấu hình.</p></div>
+  </div>
+  <h3>Giới hạn cần nói trước khi bị hỏi</h3>
+  <ul class="prose">
+    <li><b>Quy mô nhỏ:</b> ResNet-18 trên ảnh CIFAR 32×32, tối đa 100 epoch. LeJEPA được đánh giá với vision transformer trên ImageNet; báo cáo chưa chạy ViT.</li>
+    <li><b>Số seed:</b> EP vs 2M có 3 seed, đủ cho các kiểm định bắt cặp ở trên nhưng không đủ cho hiệu ứng nhỏ. CIFAR-100 và EJB chỉ có 1 seed, EJB chỉ 50 epoch.</li>
+    <li><b>\(\lambda\) của ablation H3</b> là 0.05 mặc định, không phải 0.02 đã chọn.</li>
+    <li><b>H2b là can thiệp sau huấn luyện,</b> không thay được một thí nghiệm huấn luyện chỉ đổi độ Gauss của đích. Trên backbone, chính phép biến đổi làm hỏng cấu trúc lân cận.</li>
+    <li><b>Cách giải thích “EP cho gradient điều kiện tốt hơn, trải thông tin ra nhiều hướng hơn”</b> khớp với effective rank cao hơn, nhưng chưa được kiểm trực tiếp.</li>
+  </ul>
+  <footer><p>Số liệu lấy từ báo cáo <code>report/Pattern.docm</code> và nhật ký <code>notes/03_nhat_ky_thi_nghiem.md</code>. Hình 1–4 là hình gốc của báo cáo. Các hình động tự tính trong trình duyệt từ công thức ở từng mục; phổ trong hình Mệnh đề 2 và dữ liệu hai lớp ở Mệnh đề 1 là dữ liệu minh họa.</p></footer>
+</div></section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C = {sky:'#8fd3ff', pink:'#ff5c8a', ink:'#f3f8fc', mute:'#a9c1d6', line:'rgba(255,255,255,.16)', grid:'rgba(255,255,255,.08)'};
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+function gauss(r){let u=0;while(u===0)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+const f=(x,d=3)=>Number(x).toFixed(d);
+const observers=[];
+function watch(el,draw){const ro=new ResizeObserver(()=>draw());ro.observe(el);observers.push(ro)}
+function poly(pts){return pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')}
+function setRead(id,items){const el=document.getElementById(id);el.innerHTML='';for(const [k,v] of items){const s=document.createElement('span');s.append(k+' ');const b=document.createElement('b');b.textContent=v;s.append(b);el.append(s)}}
+
+/* quadrature as in the official code: 17-point trapezoid on [0,3], weight exp(-t^2/2) */
+const TQ=[],WQ=[];for(let i=0;i<17;i++){const t=3*i/16;TQ.push(t);WQ.push((i===0||i===16?0.5:1)*(3/16)*Math.exp(-t*t/2))}
+function epDist(xs){let s=0;const n=xs.length;for(let q=0;q<17;q++){const t=TQ[q];let c=0,si=0;for(let j=0;j<n;j++){c+=Math.cos(t*xs[j]);si+=Math.sin(t*xs[j])}c/=n;si/=n;const p=Math.exp(-t*t/2);s+=WQ[q]*((c-p)**2+si*si)}return s}
+function m2Dist(xs){const n=xs.length;let m=0;for(const x of xs)m+=x;m/=n;let v=0;for(const x of xs)v+=(x-m)**2;v/=n;return m*m+(v-1)**2/2}
+
+/* ---------- hero: SIGReg slicer ---------- */
+const N=700, sets={};
+{const r=rng(11);const iso=[],an=[],mx=[];const th=Math.PI/6,c=Math.cos(th),s=Math.sin(th);
+ for(let i=0;i<N;i++){const g1=gauss(r),g2=gauss(r);iso.push([g1,g2]);const a=1.7*g1,b=0.45*g2;an.push([c*a-s*b,s*a+c*b]);
+  const lab=r()<0.5?-1:1;mx.push([0.95*lab+Math.sqrt(1-0.9025)*gauss(r),gauss(r)])}
+ sets.iso=iso;sets.aniso=an;sets.mix=mx}
+const curves={};
+for(const k in sets){const ep=[],m2=[];for(let d=0;d<180;d+=2){const u=[Math.cos(d*Math.PI/180),Math.sin(d*Math.PI/180)];const xs=sets[k].map(p=>p[0]*u[0]+p[1]*u[1]);ep.push(epDist(xs));m2.push(m2Dist(xs))}curves[k]={ep,m2}}
+let cur='iso', ang=20, playing=!reduce, last=0;
+const hs=document.getElementById('heroSvg'), hf=document.getElementById('heroFig'), angEl=document.getElementById('ang'), playBtn=document.getElementById('play');
+if(!playing)playBtn.textContent='Quay hướng chiếu';
+function drawHero(){
+  const W=hf.clientWidth,H=hf.clientHeight; if(!W)return;
+  const narrow=W<600, gap=16, botH=Math.max(120,H*0.3), topH=H-botH-gap-8;
+  const sq=Math.min(topH,(W-gap)*0.5), hx=sq+gap;
+  const ox=sq/2, oy=topH/2, sc=sq/8.6;
+  const pts=sets[cur], th=ang*Math.PI/180, u=[Math.cos(th),Math.sin(th)];
+  let o=`<rect x="0" y="0" width="${sq}" height="${topH}" fill="rgba(255,255,255,.03)" rx="8"/>`;
+  o+=`<line x1="6" y1="${oy}" x2="${sq-6}" y2="${oy}" stroke="${C.grid}"/><line x1="${ox}" y1="6" x2="${ox}" y2="${topH-6}" stroke="${C.grid}"/>`;
+  let dots='';for(const p of pts){const x=ox+p[0]*sc,y=oy-p[1]*sc;if(x<2||x>sq-2||y<2||y>topH-2)continue;dots+=`M${x.toFixed(1)} ${y.toFixed(1)}h0`}
+  o+=`<path d="${dots}" stroke="${C.sky}" stroke-opacity=".55" stroke-width="3.2" stroke-linecap="round"/>`;
+  const L=Math.min(sq,topH)*0.47;
+  o+=`<line x1="${ox-u[0]*L}" y1="${oy+u[1]*L}" x2="${ox+u[0]*L}" y2="${oy-u[1]*L}" stroke="${C.pink}" stroke-width="2.5"/>`;
+  o+=`<circle cx="${ox+u[0]*L}" cy="${oy-u[1]*L}" r="5" fill="${C.pink}"/>`;
+  o+=`<text x="10" y="20">z ∈ ℝ², ${N} điểm; hướng a (hồng)</text>`;
+  const xs=pts.map(p=>p[0]*u[0]+p[1]*u[1]);
+  const B=34,lo=-4.25,hi=4.25,bw=(hi-lo)/B,cnt=new Array(B).fill(0);for(const x of xs){const k=Math.floor((x-lo)/bw);if(k>=0&&k<B)cnt[k]++}
+  const dens=cnt.map(c=>c/(xs.length*bw)), ymax=0.75, pl=hx+8, pr=W-8, pb=topH-22, pt=26;
+  const X=v=>pl+(v-lo)/(hi-lo)*(pr-pl), Y=d=>pb-Math.min(d,ymax)/ymax*(pb-pt);
+  o+=`<line x1="${pl}" y1="${pb}" x2="${pr}" y2="${pb}" stroke="${C.line}"/>`;
+  for(let k=0;k<B;k++){const x0=X(lo+k*bw);o+=`<rect x="${(x0+0.6).toFixed(1)}" y="${Y(dens[k]).toFixed(1)}" width="${Math.max(0,X(lo+(k+1)*bw)-x0-1.2).toFixed(1)}" height="${(pb-Y(dens[k])).toFixed(1)}" fill="${C.sky}" fill-opacity=".55"/>`}
+  const g=[];for(let v=lo;v<=hi+1e-9;v+=0.05)g.push([X(v),Y(Math.exp(-v*v/2)/Math.sqrt(2*Math.PI))]);
+  o+=`<path d="${poly(g)}" fill="none" stroke="${C.ink}" stroke-width="2"/>`;
+  for(const v of [-3,0,3])o+=`<text x="${X(v)}" y="${pb+16}" text-anchor="middle">${v}</text>`;
+  o+=`<text x="${pl}" y="16">histogram của aᵀz</text><text x="${pr}" y="16" text-anchor="end" fill="${C.ink}">mật độ 𝒩(0,1)</text>`;
+  const by=topH+gap+8, bh=botH-8, cl=narrow?40:48, cr=W-(narrow?10:44), ct=by+10, cb=by+bh-20;
+  const lmin=-4.3,lmax=0.5, LX=d=>cl+d/178*(cr-cl), LY=v=>cb-(Math.log10(Math.max(v,2e-5))-lmin)/(lmax-lmin)*(cb-ct);
+  o+=`<rect x="0" y="${by-6}" width="${W}" height="${bh+6}" fill="rgba(255,255,255,.03)" rx="8"/>`;
+  const sup=['⁰','⁻¹','⁻²','⁻³','⁻⁴'];
+  for(const e of [-4,-3,-2,-1,0]){if(narrow&&e%2)continue;o+=`<line x1="${cl}" y1="${LY(10**e)}" x2="${cr}" y2="${LY(10**e)}" stroke="${C.grid}"/><text x="${cl-6}" y="${LY(10**e)+4}" text-anchor="end">10${sup[-e]}</text>`}
+  const cv=curves[cur];
+  const pe=cv.ep.map((v,i)=>[LX(i*2),LY(v)]), pm=cv.m2.map((v,i)=>[LX(i*2),LY(v)]);
+  o+=`<path d="${poly(pm)}" fill="none" stroke="${C.pink}" stroke-width="2"/><path d="${poly(pe)}" fill="none" stroke="${C.sky}" stroke-width="2.4"/>`;
+  o+=`<line x1="${LX(ang)}" y1="${ct}" x2="${LX(ang)}" y2="${cb}" stroke="${C.ink}" stroke-dasharray="3 3"/>`;
+  for(const d of [0,45,90,135])o+=`<text x="${LX(d)}" y="${cb+15}" text-anchor="middle">${d}°</text>`;
+  if(!narrow){o+=`<text x="${cr+6}" y="${pe[pe.length-1][1]+4}" fill="${C.sky}">EP</text><text x="${cr+6}" y="${pm[pm.length-1][1]+4}" fill="${C.pink}">2M</text>`}
+  hs.innerHTML=o;
+  const k=Math.round(ang/2)%90;
+  setRead('heroRead',[['Góc θ =',ang+'°'],['khoảng cách EP =',f(cv.ep[k],4)],['khoảng cách 2M =',f(cv.m2[k],4)],['EP lớn nhất theo θ =',f(Math.max(...cv.ep),4)]]);
+}
+watch(hf,drawHero);
+document.querySelectorAll('.hero .seg button').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.d;document.querySelectorAll('.hero .seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawHero()}));
+angEl.addEventListener('input',()=>{ang=+angEl.value;drawHero()});
+function tick(ts){if(!playing)return;if(!last)last=ts;if(ts-last>70){ang=(ang+1)%180;angEl.value=ang;drawHero();last=ts}requestAnimationFrame(tick)}
+playBtn.addEventListener('click',()=>{playing=!playing;playBtn.textContent=playing?'Dừng quay':'Quay hướng chiếu';if(playing){last=0;requestAnimationFrame(tick)}});
+if(playing)requestAnimationFrame(tick);
+
+/* ---------- Prop 1: change of coordinates ---------- */
+const P1N=400, p1={};
+{const r=rng(3);const z=[],y=[];for(let i=0;i<P1N;i++){const yi=i<P1N/2?1:-1;y.push(yi);z.push([1.6*yi+gauss(r),0.25*gauss(r)])}
+ const mu=[0,0];for(const p of z){mu[0]+=p[0]/P1N;mu[1]+=p[1]/P1N}
+ const sd=[0,0];for(const p of z){sd[0]+=(p[0]-mu[0])**2/P1N;sd[1]+=(p[1]-mu[1])**2/P1N}sd[0]=Math.sqrt(sd[0]);sd[1]=Math.sqrt(sd[1]);
+ const zc=z.map(p=>[p[0]-mu[0],p[1]-mu[1]]);
+ let ym=0;for(let i=0;i<P1N;i++)ym+=y[i]/P1N;
+ let a=0,b=0,c=0,d=0,e=0;for(let i=0;i<P1N;i++){const [u,v]=zc[i];a+=u*u;b+=u*v;c+=v*v;d+=u*(y[i]-ym);e+=v*(y[i]-ym)}
+ const det=a*c-b*b;const beta=[(c*d-b*e)/det,(a*e-b*d)/det];
+ const H=P1N/2, draws=[];
+ for(let k=0;k<300;k++){const i1=Math.floor(r()*H);const i2=(i1+1+Math.floor(r()*(H-1)))%H;const j1=Math.floor(r()*H);const j2=(j1+1+Math.floor(r()*(H-1)))%H;draws.push([i1,i2,H+j1,H+j2])}
+ Object.assign(p1,{zc,y,sd,beta,ym,draws})}
+function ridgeFit(Zp,idx,lam){const m=[0,0];let ym=0;for(const i of idx){m[0]+=Zp[i][0]/idx.length;m[1]+=Zp[i][1]/idx.length;ym+=p1.y[i]/idx.length}
+ let a=lam,b=0,c=lam,d=0,e=0;for(const i of idx){const u=Zp[i][0]-m[0],v=Zp[i][1]-m[1],t=p1.y[i]-ym;a+=u*u;b+=u*v;c+=v*v;d+=u*t;e+=v*t}
+ const det=a*c-b*b;const be=[(c*d-b*e)/det,(a*e-b*d)/det];return {be,c0:ym-m[0]*be[0]-m[1]*be[1]}}
+const p1s=document.getElementById('p1Svg'),p1f=document.getElementById('p1Fig'),tW=document.getElementById('tW'),rid=document.getElementById('rid');
+function drawP1(){
+  const W=p1f.clientWidth,H=p1f.clientHeight;if(!W)return;
+  const t=+tW.value, s=[p1.sd[0]**-t,p1.sd[1]**-t];
+  const Zp=p1.zc.map(p=>[p[0]*s[0],p[1]*s[1]]);
+  let R=0;for(const p of Zp)R=Math.max(R,Math.abs(p[0]),Math.abs(p[1]));R*=1.05;
+  const m=14, sc=Math.min(W-2*m,H-2*m)/(2*R), cx=W/2, cy=H/2, X=v=>cx+v*sc, Y=v=>cy-v*sc;
+  let o=`<rect x="${cx-R*sc}" y="${cy-R*sc}" width="${2*R*sc}" height="${2*R*sc}" fill="rgba(255,255,255,.03)" rx="8"/>`;
+  o+=`<line x1="${X(-R)}" y1="${cy}" x2="${X(R)}" y2="${cy}" stroke="${C.grid}"/><line x1="${cx}" y1="${Y(-R)}" x2="${cx}" y2="${Y(R)}" stroke="${C.grid}"/>`;
+  let pa='',pb='';Zp.forEach((p,i)=>{const seg=`M${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}h0`;if(p1.y[i]>0)pa+=seg;else pb+=seg});
+  o+=`<path d="${pa}" stroke="${C.sky}" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/><path d="${pb}" stroke="#ffd27a" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>`;
+  const line=(be,c0,col,w,dash)=>{const [u,v]=be;const P=[];
+    if(Math.abs(v)>1e-12)for(const x of [-R,R]){const yv=-(c0+u*x)/v;if(Math.abs(yv)<=R)P.push([x,yv])}
+    if(Math.abs(u)>1e-12)for(const yv of [-R,R]){const x=-(c0+v*yv)/u;if(Math.abs(x)<=R)P.push([x,yv])}
+    if(P.length<2)return '';const a=P[0];let bb=P[1];for(const q of P)if(Math.hypot(q[0]-a[0],q[1]-a[1])>Math.hypot(bb[0]-a[0],bb[1]-a[1]))bb=q;
+    return `<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(bb[0])}" y2="${Y(bb[1])}" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="7 5"':''}/>`};
+  const bp=[p1.beta[0]/s[0],p1.beta[1]/s[1]], c0=p1.ym;
+  o+=line(bp,c0,C.ink,2.5,false);
+  let acc=0;for(let i=0;i<P1N;i++){const v=Zp[i][0]*bp[0]+Zp[i][1]*bp[1]+c0;if(Math.sign(v)===p1.y[i])acc++}
+  const items=[['OLS: β′ =','('+f(bp[0],2)+', '+f(bp[1],2)+')'],['‖β′‖ =',f(Math.hypot(bp[0],bp[1]),2)],['độ chính xác OLS =',f(100*acc/P1N,1)+'%']];
+  if(rid.checked){let tot=0;for(const d of p1.draws){const fit=ridgeFit(Zp,d,1);let a2=0;for(let i=0;i<P1N;i++){const v=Zp[i][0]*fit.be[0]+Zp[i][1]*fit.be[1]+fit.c0;if(Math.sign(v)===p1.y[i])a2++}tot+=a2/P1N}
+    const d0=p1.draws[7], fit=ridgeFit(Zp,d0,1);o+=line(fit.be,fit.c0,C.pink,2.5,true);
+    for(const i of d0)o+=`<circle cx="${X(Zp[i][0])}" cy="${Y(Zp[i][1])}" r="7" fill="none" stroke="${C.pink}" stroke-width="2.2"/>`;
+    items.push(['ridge 2 ảnh/lớp, TB 300 lần rút =',f(100*tot/p1.draws.length,1)+'%'])}
+  o+=`<text x="${cx-R*sc+8}" y="${cy-R*sc+18}">t = ${f(t,2)}${t===0?' (gốc)':t===1?' (đã làm trắng)':''}</text>`;
+  p1s.innerHTML=o;setRead('p1Read',items)}
+watch(p1f,drawP1);tW.addEventListener('input',drawP1);rid.addEventListener('change',drawP1);
+
+/* ---------- Prop 2: ridge keep factor per direction ---------- */
+const K2=24, lamK=[];for(let k=1;k<=K2;k++)lamK.push(k**-1.3);
+const T2={'0':[20.2,39.1,86.2],'0.5':[41.4,71.4,86.1],'1':[52.7,75.5,86.1],'2':[55.4,78.8,86.1]};
+let gam='1';const p2s=document.getElementById('p2Svg'),p2f=document.getElementById('p2Fig');
+function drawP2(){
+  const W=p2f.clientWidth,H=p2f.clientHeight;if(!W)return;
+  const g=+gam, v=lamK.map(l=>l**g), sm=v.reduce((a,b)=>a+b,0), vn=v.map(x=>x*K2/sm);
+  const m=10,lam=10,keep=vn.map(x=>m*x/(m*x+lam));
+  const l=36,r=10,t=18,b=34,bw=(W-l-r)/K2;
+  let o='';for(const q of [0,0.5,1]){const y=H-b-q*(H-b-t);o+=`<line x1="${l}" y1="${y}" x2="${W-r}" y2="${y}" stroke="${C.grid}"/><text x="${l-6}" y="${y+4}" text-anchor="end">${q}</text>`}
+  keep.forEach((k,i)=>{const h=k*(H-b-t);o+=`<rect x="${(l+i*bw+bw*0.15).toFixed(1)}" y="${(H-b-h).toFixed(1)}" width="${(bw*0.7).toFixed(1)}" height="${h.toFixed(1)}" fill="${i<3?C.pink:C.sky}" fill-opacity="${i<3?1:.6}"/>`});
+  o+=`<text x="${l}" y="${H-12}">← phương sai lớn</text><text x="${W-r}" y="${H-12}" text-anchor="end">phương sai nhỏ →</text>`;
+  p2s.innerHTML=o;
+  const sig=keep.slice(0,3).reduce((a,b)=>a+b,0)/3, noi=keep.slice(3).reduce((a,b)=>a+b,0)/(K2-3);
+  setRead('p2Read',[['giữ tín hiệu (TB 3 hướng đầu) =',f(sig,2)],['giữ nhiễu (TB 21 hướng còn lại) =',f(noi,2)],['EP thật, 1-shot / 10-shot / all =',T2[gam].join(' / ')+'%']])}
+watch(p2f,drawP2);
+document.querySelectorAll('#gSeg button').forEach(bt=>bt.addEventListener('click',()=>{gam=bt.dataset.g;document.querySelectorAll('#gSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x===bt)));drawP2()}));
+
+/* ---------- Prop 3: bowl on a slope ---------- */
+const NS=[2,3,4,6,8,12,16,24,32,64,128,256];
+const sp=Math.sqrt(Math.PI);
+const Ls=(s,b)=>sp*(1/Math.sqrt(b+s*s)-2/Math.sqrt(b+(s*s+1)/2)+1/Math.sqrt(b+1));
+const Bs=(s,b)=>sp*(1/Math.sqrt(b)-1/Math.sqrt(b+s*s));
+function argmin(fn,a,c){let lo=a,hi=c;for(let i=0;i<120;i++){const m1=lo+(hi-lo)/3,m2=hi-(hi-lo)/3;if(fn(m1)<fn(m2))hi=m2;else lo=m1}return (lo+hi)/2}
+const p3s=document.getElementById('p3Svg'),p3f=document.getElementById('p3Fig'),nS=document.getElementById('nS'),bS=document.getElementById('bS');
+function drawP3(){
+  const W=p3f.clientWidth,H=p3f.clientHeight;if(!W)return;
+  const n=NS[+nS.value], b=+bS.value, s0=0.3, s1=1.5;
+  const F=s=>Ls(s,b)+Bs(s,b)/n, st=argmin(F,0.05,2), ap=1-2*(1+b)/(3*n);
+  const l=30,r=14,gap=26,h1=(H-gap-40)*0.5,t1=12,t2=t1+h1+gap,h2=H-t2-28;
+  const X=s=>l+(s-s0)/(s1-s0)*(W-l-r);
+  const ss=[];for(let s=s0;s<=s1+1e-9;s+=0.01)ss.push(s);
+  const LA=ss.map(s=>Ls(s,b)), BA=ss.map(s=>Bs(s,b)/n), FA=ss.map(F);
+  const top=Math.max(...LA,...BA)*1.05, fmin=F(st), fmax=Math.max(...FA);
+  const Y1=v=>t1+h1-v/top*h1, Y2=v=>t2+h2-(v-fmin)/(fmax-fmin+1e-12)*h2;
+  let o='';
+  o+=`<line x1="${l}" y1="${t1+h1}" x2="${W-r}" y2="${t1+h1}" stroke="${C.line}"/><line x1="${l}" y1="${t2+h2}" x2="${W-r}" y2="${t2+h2}" stroke="${C.line}"/>`;
+  o+=`<line x1="${X(1)}" y1="${t1}" x2="${X(1)}" y2="${t2+h2}" stroke="${C.ink}" stroke-opacity=".4" stroke-dasharray="3 4"/>`;
+  o+=`<path d="${poly(ss.map((s,i)=>[X(s),Y1(LA[i])]))}" fill="none" stroke="${C.sky}" stroke-width="2.5"/>`;
+  o+=`<path d="${poly(ss.map((s,i)=>[X(s),Y1(BA[i])]))}" fill="none" stroke="${C.pink}" stroke-width="2.5"/>`;
+  o+=`<text x="${l+6}" y="${t1+14}" fill="${C.sky}">L(s): cái bát, đáy tại s = 1</text><text x="${W-r}" y="${Math.max(t1+30,Y1(BA[BA.length-1])-8)}" text-anchor="end" fill="${C.pink}">B(s)/n: mặt dốc</text>`;
+  o+=`<path d="${poly(ss.map((s,i)=>[X(s),Y2(FA[i])]))}" fill="none" stroke="${C.ink}" stroke-width="2.5"/>`;
+  o+=`<line x1="${X(st)}" y1="${t2}" x2="${X(st)}" y2="${t2+h2}" stroke="${C.pink}" stroke-width="2"/><circle cx="${X(st)}" cy="${Y2(fmin)}" r="6" fill="${C.pink}"/>`;
+  o+=`<text x="${l+6}" y="${t2+14}" fill="${C.ink}">F(s) = L(s) + B(s)/n</text>`;
+  o+=`<text x="${X(st)-8}" y="${t2+h2-8}" text-anchor="end" fill="${C.pink}">s⋆</text>`;
+  for(const v of [0.5,0.75,1,1.25,1.5])o+=`<text x="${X(v)}" y="${t2+h2+18}" text-anchor="middle">${v}</text>`;
+  p3s.innerHTML=o;
+  setRead('p3Read',[['n =',String(n)],['b =',f(b,2)],['s⋆ (tính số) =',f(st,4)],['1 − 2(1+b)/(3n) =',f(ap,4)],['phương sai mất =',f(100*(1-st*st),1)+'%']])}
+watch(p3f,drawP3);nS.addEventListener('input',drawP3);bS.addEventListener('input',drawP3);
+
+/* ---------- Prop 4: Monte Carlo of V and U ---------- */
+const TT=[];for(let i=0;i<=40;i++)TT.push(3*i/40);
+const mc={n:4,cnt:0,sv:new Array(41).fill(0),su:new Array(41).fill(0)};
+let running=false;
+const r4=rng(99), p4s=document.getElementById('p4Svg'), p4f=document.getElementById('p4Fig'), nU=document.getElementById('nU'), runB=document.getElementById('mcRun'), clrB=document.getElementById('mcClr');
+function batch(){const n=mc.n,xs=[];for(let j=0;j<n;j++)xs.push(gauss(r4));
+  for(let q=0;q<41;q++){const t=TT[q];let c=0,s=0;for(const x of xs){c+=Math.cos(t*x);s+=Math.sin(t*x)}c/=n;s/=n;const v=c*c+s*s;mc.sv[q]+=v;mc.su[q]+=(n*v-1)/(n-1)}mc.cnt++}
+function drawP4(){
+  const W=p4f.clientWidth,H=p4f.clientHeight;if(!W)return;
+  const l=40,r=12,t=14,b=30,X=v=>l+v/3*(W-l-r),Y=v=>t+(1.05-v)/1.25*(H-t-b);
+  const n=mc.n;let o='';
+  for(const q of [0,0.5,1]){o+=`<line x1="${l}" y1="${Y(q)}" x2="${W-r}" y2="${Y(q)}" stroke="${C.grid}"/><text x="${l-6}" y="${Y(q)+4}" text-anchor="end">${q}</text>`}
+  for(const q of [0,1,2,3])o+=`<text x="${X(q)}" y="${H-10}" text-anchor="middle">t = ${q}</text>`;
+  const tru=TT.map(t=>[X(t),Y(Math.exp(-t*t))]), exV=TT.map(t=>{const p=Math.exp(-t*t);return [X(t),Y(p+(1-p)/n)]});
+  o+=`<path d="${poly(exV)}" fill="none" stroke="${C.pink}" stroke-width="1.6" stroke-dasharray="6 5"/><path d="${poly(tru)}" fill="none" stroke="${C.ink}" stroke-width="2.2"/>`;
+  if(mc.cnt){o+=`<path d="${poly(TT.map((t,q)=>[X(t),Y(mc.sv[q]/mc.cnt)]))}" fill="none" stroke="${C.pink}" stroke-width="2.6"/><path d="${poly(TT.map((t,q)=>[X(t),Y(mc.su[q]/mc.cnt)]))}" fill="none" stroke="${C.sky}" stroke-width="2.6"/>`}
+  o+=`<text x="${W-r}" y="${Y(1/n)-12}" text-anchor="end" fill="${C.pink}">V: |φ|² + (1 − |φ|²)/n</text><text x="${X(0.95)}" y="${Y(Math.exp(-0.9))-12}" fill="${C.ink}">|φ(t)|² thật</text>`;
+  p4s.innerHTML=o;
+  const q=20;setRead('p4Read',[['số batch =',String(mc.cnt)],['tại t = 1.5: thật =',f(Math.exp(-2.25),3)],['V =',mc.cnt?f(mc.sv[q]/mc.cnt,3):'–'],['U =',mc.cnt?f(mc.su[q]/mc.cnt,3):'–']])}
+const pairS=document.getElementById('pairSvg'),pairF=document.getElementById('pairFig');
+function drawPair(){const W=pairF.clientWidth,H=pairF.clientHeight;if(!W)return;const n=mc.n,k=Math.min(n,16),cs=Math.min((H-20)/k,22),x0=8,y0=8;let o='';
+  for(let i=0;i<k;i++)for(let j=0;j<k;j++){o+=`<rect x="${x0+j*cs+1}" y="${y0+i*cs+1}" width="${Math.max(1,cs-2)}" height="${Math.max(1,cs-2)}" rx="2" fill="${i===j?C.pink:C.sky}" fill-opacity="${i===j?1:.35}"/>`}
+  const tx=x0+k*cs+16;if(tx<W-150){o+=`<text x="${tx}" y="${y0+16}" fill="${C.pink}">${n} ô đường chéo: luôn bằng 1</text><text x="${tx}" y="${y0+38}" fill="${C.sky}">${n*(n-1)} ô j ≠ k: kỳ vọng |φ|²</text><text x="${tx}" y="${y0+60}">V chia cho n² = ${n*n}</text><text x="${tx}" y="${y0+82}">U chia cho n(n−1) = ${n*(n-1)}</text>${n>16?`<text x="${tx}" y="${y0+104}">(chỉ vẽ 16 × 16)</text>`:''}`}
+  pairS.innerHTML=o}
+watch(p4f,drawP4);watch(pairF,drawPair);
+function mcLoop(){if(!running)return;for(let i=0;i<40;i++)batch();drawP4();if(mc.cnt>=20000){running=false;runB.textContent='Chạy';return}requestAnimationFrame(mcLoop)}
+runB.addEventListener('click',()=>{running=!running;runB.textContent=running?'Dừng':'Chạy';if(running)requestAnimationFrame(mcLoop)});
+clrB.addEventListener('click',()=>{mc.cnt=0;mc.sv.fill(0);mc.su.fill(0);drawP4()});
+nU.addEventListener('input',()=>{mc.n=+nU.value;mc.cnt=0;mc.sv.fill(0);mc.su.fill(0);drawP4();drawPair()});
+const pre=reduce?400:1500;for(let i=0;i<pre;i++)batch();
+drawP4();
+
+/* ---------- maths ---------- */
+function mathify(){if(window.renderMathInElement){renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}drawHero();drawP1();drawP2();drawP3();drawP4();drawPair()}
+if(document.readyState==='complete')mathify();else addEventListener('load',mathify);
+}
+</script>
+</body>
+</html>

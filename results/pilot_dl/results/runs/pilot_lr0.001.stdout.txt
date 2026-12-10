@@ -1,0 +1,21 @@
+[pilot_lr0.001] ep   0 loss 0.8995 inv 0.3510 sig 11.321 z_std 0.886 53.9s
+[pilot_lr0.001] ep   1 loss 0.4109 inv 0.2740 sig 3.012 z_std 0.950 51.4s
+[pilot_lr0.001] ep   2 loss 0.3424 inv 0.2247 sig 2.579 z_std 0.962 52.5s
+[pilot_lr0.001] ep   3 loss 0.3117 inv 0.1912 sig 2.603 z_std 0.975 52.2s
+[pilot_lr0.001] ep   4 loss 0.2894 inv 0.1699 sig 2.561 z_std 0.982 52.3s online 0.5407
+[pilot_lr0.001] ep   5 loss 0.2644 inv 0.1515 sig 2.410 z_std 0.987 52.5s
+[pilot_lr0.001] ep   6 loss 0.2343 inv 0.1403 sig 2.021 z_std 0.986 52.3s
+[pilot_lr0.001] ep   7 loss 0.2159 inv 0.1311 sig 1.827 z_std 0.987 52.2s
+[pilot_lr0.001] ep   8 loss 0.1986 inv 0.1246 sig 1.605 z_std 0.987 52.2s
+[pilot_lr0.001] ep   9 loss 0.1873 inv 0.1185 sig 1.495 z_std 0.987 52.3s online 0.6409
+[pilot_lr0.001] ep  10 loss 0.1777 inv 0.1146 sig 1.377 z_std 0.987 52.3s
+[pilot_lr0.001] ep  11 loss 0.1700 inv 0.1099 sig 1.311 z_std 0.988 52.3s
+[pilot_lr0.001] ep  12 loss 0.1604 inv 0.1063 sig 1.188 z_std 0.987 52.4s
+[pilot_lr0.001] ep  13 loss 0.1541 inv 0.1028 sig 1.130 z_std 0.988 52.3s
+[pilot_lr0.001] ep  14 loss 0.1486 inv 0.1004 sig 1.064 z_std 0.988 52.3s online 0.7101
+[pilot_lr0.001] ep  15 loss 0.1431 inv 0.0975 sig 1.010 z_std 0.988 52.4s
+[pilot_lr0.001] ep  16 loss 0.1394 inv 0.0957 sig 0.969 z_std 0.989 52.4s
+[pilot_lr0.001] ep  17 loss 0.1360 inv 0.0940 sig 0.934 z_std 0.989 52.4s
+[pilot_lr0.001] ep  18 loss 0.1336 inv 0.0926 sig 0.913 z_std 0.988 52.4s
+[pilot_lr0.001] ep  19 loss 0.1323 inv 0.0919 sig 0.898 z_std 0.989 52.3s online 0.7223
+[pilot_lr0.001] status=done

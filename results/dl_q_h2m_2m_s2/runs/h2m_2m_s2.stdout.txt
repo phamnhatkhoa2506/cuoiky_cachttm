@@ -1,0 +1,32 @@
+[h2m_2m_s2] resumed at epoch 70
+[h2m_2m_s2] ep  70 loss 0.0601 inv 0.0452 sig 0.792 z_std 0.992 51.9s
+[h2m_2m_s2] ep  71 loss 0.0589 inv 0.0442 sig 0.778 z_std 0.992 52.1s
+[h2m_2m_s2] ep  72 loss 0.0587 inv 0.0443 sig 0.765 z_std 0.992 59.0s
+[h2m_2m_s2] ep  73 loss 0.0581 inv 0.0436 sig 0.768 z_std 0.992 59.6s
+[h2m_2m_s2] ep  74 loss 0.0571 inv 0.0430 sig 0.748 z_std 0.993 60.5s
+[h2m_2m_s2] ep  75 loss 0.0569 inv 0.0426 sig 0.754 z_std 0.992 60.2s
+[h2m_2m_s2] ep  76 loss 0.0560 inv 0.0420 sig 0.739 z_std 0.993 60.0s
+[h2m_2m_s2] ep  77 loss 0.0551 inv 0.0413 sig 0.732 z_std 0.993 59.8s
+[h2m_2m_s2] ep  78 loss 0.0545 inv 0.0409 sig 0.717 z_std 0.993 59.8s
+[h2m_2m_s2] ep  79 loss 0.0546 inv 0.0410 sig 0.721 z_std 0.993 60.0s online 0.8486
+[h2m_2m_s2] ep  80 loss 0.0533 inv 0.0399 sig 0.708 z_std 0.993 60.0s
+[h2m_2m_s2] ep  81 loss 0.0534 inv 0.0403 sig 0.695 z_std 0.993 59.8s
+[h2m_2m_s2] ep  82 loss 0.0522 inv 0.0391 sig 0.695 z_std 0.993 60.1s
+[h2m_2m_s2] ep  83 loss 0.0522 inv 0.0391 sig 0.691 z_std 0.993 60.0s
+[h2m_2m_s2] ep  84 loss 0.0516 inv 0.0389 sig 0.677 z_std 0.993 59.9s
+[h2m_2m_s2] ep  85 loss 0.0512 inv 0.0383 sig 0.683 z_std 0.993 59.6s
+[h2m_2m_s2] ep  86 loss 0.0508 inv 0.0382 sig 0.669 z_std 0.993 59.9s
+[h2m_2m_s2] ep  87 loss 0.0508 inv 0.0380 sig 0.677 z_std 0.993 60.0s
+[h2m_2m_s2] ep  88 loss 0.0503 inv 0.0378 sig 0.663 z_std 0.993 60.0s
+[h2m_2m_s2] ep  89 loss 0.0498 inv 0.0371 sig 0.670 z_std 0.993 60.0s online 0.8497
+[h2m_2m_s2] ep  90 loss 0.0494 inv 0.0371 sig 0.652 z_std 0.993 59.6s
+[h2m_2m_s2] ep  91 loss 0.0487 inv 0.0365 sig 0.648 z_std 0.994 59.8s
+[h2m_2m_s2] ep  92 loss 0.0490 inv 0.0367 sig 0.650 z_std 0.993 60.1s
+[h2m_2m_s2] ep  93 loss 0.0485 inv 0.0364 sig 0.644 z_std 0.994 59.5s
+[h2m_2m_s2] ep  94 loss 0.0483 inv 0.0363 sig 0.641 z_std 0.994 59.4s
+[h2m_2m_s2] ep  95 loss 0.0483 inv 0.0362 sig 0.641 z_std 0.993 59.8s
+[h2m_2m_s2] ep  96 loss 0.0481 inv 0.0359 sig 0.649 z_std 0.994 59.8s
+[h2m_2m_s2] ep  97 loss 0.0484 inv 0.0362 sig 0.645 z_std 0.993 60.0s
+[h2m_2m_s2] ep  98 loss 0.0471 inv 0.0352 sig 0.633 z_std 0.994 59.9s
+[h2m_2m_s2] ep  99 loss 0.0480 inv 0.0360 sig 0.638 z_std 0.994 59.7s online 0.8466
+[h2m_2m_s2] status=done

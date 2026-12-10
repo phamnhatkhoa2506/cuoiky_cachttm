@@ -1,0 +1,31 @@
+{
+ "dataset": "cifar10",
+ "backbone": "resnet18",
+ "proj_dim": 64,
+ "proj_hidden": 2048,
+ "V": 4,
+ "batch": 256,
+ "epochs": 10,
+ "lr": 0.001,
+ "wd": 0.05,
+ "warmup_epochs": 5,
+ "min_lr_frac": 0.01,
+ "lamb": 0.0,
+ "test": "ep",
+ "estimator": "V",
+ "chunk": null,
+ "num_slices": 512,
+ "t_max": 3.0,
+ "n_points": 17,
+ "crop_scale": [
+  0.2,
+  1.0
+ ],
+ "seed": 0,
+ "amp": true,
+ "eval_every": 2,
+ "final_eval": true,
+ "save_features": false,
+ "keep_ckpt": false,
+ "name": "pilot_collapse_l0"
+}

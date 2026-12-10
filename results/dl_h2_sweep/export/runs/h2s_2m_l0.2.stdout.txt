@@ -1,0 +1,53 @@
+/kaggle/working/src/lejepa_mini/train.py:158: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[h2s_2m_l0.2] ep   0 loss 5.2157 inv 0.4403 sig 24.317 z_std 0.883 49.4s
+[h2s_2m_l0.2] ep   1 loss 1.2875 inv 0.5224 sig 4.348 z_std 0.977 48.3s
+[h2s_2m_l0.2] ep   2 loss 1.0205 inv 0.5034 sig 3.089 z_std 0.985 49.4s
+[h2s_2m_l0.2] ep   3 loss 1.3775 inv 0.4552 sig 5.067 z_std 0.991 50.3s
+[h2s_2m_l0.2] ep   4 loss 1.1107 inv 0.4141 sig 3.897 z_std 0.991 51.1s
+[h2s_2m_l0.2] ep   5 loss 0.8683 inv 0.3784 sig 2.828 z_std 0.991 51.3s
+[h2s_2m_l0.2] ep   6 loss 0.7110 inv 0.3506 sig 2.153 z_std 0.992 51.6s
+[h2s_2m_l0.2] ep   7 loss 0.6861 inv 0.3266 sig 2.124 z_std 0.992 51.8s
+[h2s_2m_l0.2] ep   8 loss 0.6191 inv 0.3066 sig 1.869 z_std 0.992 51.8s
+[h2s_2m_l0.2] ep   9 loss 0.5911 inv 0.2876 sig 1.805 z_std 0.992 51.7s online 0.4415
+[h2s_2m_l0.2] ep  10 loss 0.5640 inv 0.2750 sig 1.720 z_std 0.992 51.9s
+[h2s_2m_l0.2] ep  11 loss 0.5376 inv 0.2611 sig 1.644 z_std 0.993 52.0s
+[h2s_2m_l0.2] ep  12 loss 0.5171 inv 0.2510 sig 1.582 z_std 0.993 52.0s
+[h2s_2m_l0.2] ep  13 loss 0.4946 inv 0.2381 sig 1.521 z_std 0.993 52.0s
+[h2s_2m_l0.2] ep  14 loss 0.4730 inv 0.2275 sig 1.455 z_std 0.993 51.9s
+[h2s_2m_l0.2] ep  15 loss 0.4564 inv 0.2220 sig 1.394 z_std 0.993 52.0s
+[h2s_2m_l0.2] ep  16 loss 0.4469 inv 0.2167 sig 1.368 z_std 0.994 51.9s
+[h2s_2m_l0.2] ep  17 loss 0.4306 inv 0.2081 sig 1.320 z_std 0.994 51.8s
+[h2s_2m_l0.2] ep  18 loss 0.4197 inv 0.2032 sig 1.286 z_std 0.994 51.8s
+[h2s_2m_l0.2] ep  19 loss 0.4081 inv 0.1987 sig 1.245 z_std 0.994 51.7s online 0.5358
+[h2s_2m_l0.2] ep  20 loss 0.3944 inv 0.1925 sig 1.202 z_std 0.994 51.8s
+[h2s_2m_l0.2] ep  21 loss 0.3815 inv 0.1886 sig 1.153 z_std 0.994 51.9s
+[h2s_2m_l0.2] ep  22 loss 0.3740 inv 0.1832 sig 1.138 z_std 0.995 51.9s
+[h2s_2m_l0.2] ep  23 loss 0.3668 inv 0.1810 sig 1.110 z_std 0.994 52.0s
+[h2s_2m_l0.2] ep  24 loss 0.3579 inv 0.1769 sig 1.082 z_std 0.995 51.6s
+[h2s_2m_l0.2] ep  25 loss 0.3456 inv 0.1713 sig 1.043 z_std 0.995 51.4s
+[h2s_2m_l0.2] ep  26 loss 0.3398 inv 0.1688 sig 1.024 z_std 0.995 51.3s
+[h2s_2m_l0.2] ep  27 loss 0.3329 inv 0.1656 sig 1.002 z_std 0.995 51.6s
+[h2s_2m_l0.2] ep  28 loss 0.3228 inv 0.1620 sig 0.966 z_std 0.995 51.6s
+[h2s_2m_l0.2] ep  29 loss 0.3146 inv 0.1582 sig 0.940 z_std 0.995 51.7s online 0.6218
+[h2s_2m_l0.2] ep  30 loss 0.3083 inv 0.1550 sig 0.921 z_std 0.996 51.7s
+[h2s_2m_l0.2] ep  31 loss 0.3013 inv 0.1533 sig 0.893 z_std 0.995 51.9s
+[h2s_2m_l0.2] ep  32 loss 0.2941 inv 0.1496 sig 0.872 z_std 0.995 51.8s
+[h2s_2m_l0.2] ep  33 loss 0.2860 inv 0.1457 sig 0.847 z_std 0.996 51.5s
+[h2s_2m_l0.2] ep  34 loss 0.2778 inv 0.1427 sig 0.818 z_std 0.996 51.3s
+[h2s_2m_l0.2] ep  35 loss 0.2722 inv 0.1409 sig 0.798 z_std 0.996 51.3s
+[h2s_2m_l0.2] ep  36 loss 0.2683 inv 0.1379 sig 0.790 z_std 0.996 51.5s
+[h2s_2m_l0.2] ep  37 loss 0.2600 inv 0.1349 sig 0.760 z_std 0.996 51.7s
+[h2s_2m_l0.2] ep  38 loss 0.2519 inv 0.1313 sig 0.734 z_std 0.996 51.8s
+[h2s_2m_l0.2] ep  39 loss 0.2469 inv 0.1297 sig 0.716 z_std 0.996 51.8s online 0.6740
+[h2s_2m_l0.2] ep  40 loss 0.2419 inv 0.1281 sig 0.697 z_std 0.996 51.8s
+[h2s_2m_l0.2] ep  41 loss 0.2352 inv 0.1244 sig 0.678 z_std 0.997 51.6s
+[h2s_2m_l0.2] ep  42 loss 0.2318 inv 0.1231 sig 0.667 z_std 0.996 51.4s
+[h2s_2m_l0.2] ep  43 loss 0.2253 inv 0.1205 sig 0.644 z_std 0.997 51.5s
+[h2s_2m_l0.2] ep  44 loss 0.2226 inv 0.1189 sig 0.637 z_std 0.997 51.6s
+[h2s_2m_l0.2] ep  45 loss 0.2189 inv 0.1172 sig 0.626 z_std 0.997 51.8s
+[h2s_2m_l0.2] ep  46 loss 0.2170 inv 0.1169 sig 0.617 z_std 0.997 51.8s
+[h2s_2m_l0.2] ep  47 loss 0.2141 inv 0.1158 sig 0.608 z_std 0.997 51.6s
+[h2s_2m_l0.2] ep  48 loss 0.2130 inv 0.1153 sig 0.604 z_std 0.997 51.5s
+[h2s_2m_l0.2] ep  49 loss 0.2114 inv 0.1146 sig 0.599 z_std 0.997 51.4s online 0.7070
+[h2s_2m_l0.2] status=done
