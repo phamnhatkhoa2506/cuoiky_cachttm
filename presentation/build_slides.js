@@ -144,8 +144,10 @@ let s = add("TITLE", "Mở đầu");
 s.addText("Isotropic Gaussian as a Training Signal, Not a Geometry", { placeholder: "title" });
 s.addText("Kiểm chứng hai tuyên bố của LeJEPA (Balestriero & LeCun, 2025) qua giả thuyết H1 và H3",
   { placeholder: "body" });
-text(s, [NL("Nhat Khoa Pham", { bold: true, fontSize: 22, color: C.text1 }),
-  R("The University of Technology, University of Da Nang, Vietnam", { fontSize: 17, color: C.text2 })],
+text(s, [R("Sinh viên thực hiện: ", { fontSize: 20, color: C.text2 }),
+  NL("Phạm Nhật Khoa", { bold: true, fontSize: 20, color: C.text1 }),
+  R("Giảng viên: ", { fontSize: 20, color: C.text2 }),
+  R("Ninh Khánh Duy", { bold: true, fontSize: 20, color: C.text1 })],
 0.8, 5.6, 7.0, 1.0);
 plate(s, 8.4, 1.3, 4.3, 4.9);
 fit(s, "f_title.png", 8.7, 1.6, 3.7, 1.0, { alt: "z tuân theo phân phối Gauss chuẩn N(0, I_K)" });
