@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giải thích thí nghiệm LeJEPA</title>
+<meta name="claude:search" content="Trang giải thích bốn thí nghiệm trong bài thuyết trình về LeJEPA: hai mô phỏng và hai thí nghiệm trên CIFAR-10. Với mỗi thí nghiệm, trang nêu câu hỏi, vì sao thiết kế như vậy, các bước làm, đại lượng đo và cách đọc biểu đồ, kèm bảng số và hạn chế. Có thanh trượt minh họa phép kéo méo phổ gamma.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f151d);--ink:light-dark(#1b2a41,#e4e9f0);--mut:light-dark(#56657a,#9aa8ba);
+--pan:light-dark(#eef2f6,#18212c);--rule:light-dark(#d5dce5,#2b3746);
+--or:light-dark(#c4450c,#f07a45);--bl:light-dark(#1d5a99,#6ea8e6);--gr:light-dark(#2f7d5b,#5cc093);
+--deep:light-dark(#1b2a41,#0a1018)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:10px}
+h3{font-size:20px;margin:26px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--deep);color:#f2f5f9}
+.top .lead{color:#c9d3df;font-size:18px;max-width:60ch;margin-top:14px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,48px);align-items:center}
+.map{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px}
+.map .h{font-size:13.5px;color:#aebccd;align-self:end;padding:0 4px 2px}
+.map .r{writing-mode:vertical-rl;transform:rotate(180deg);font:700 18px "Source Serif 4",serif;text-align:center;color:#fff}
+.map a{display:block;text-decoration:none;background:#f4f6f9;color:#1b2a41;border-radius:10px;padding:14px 16px 12px;min-height:128px}
+.map a:hover,.map a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.map b{display:block;font:700 clamp(24px,3vw,34px)/1.05 "Source Serif 4",serif}
+.map small{display:block;font-size:13.5px;color:#4a5a70;margin-top:6px;line-height:1.35}
+.map i{font-style:normal;font-size:13px;color:#6b7a8e;display:block;margin-bottom:6px}
+.c-or{color:#c4450c}.c-bl{color:#1d5a99}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg);position:sticky;top:0;z-index:5}
+nav.scroll a{flex:none;text-decoration:none;font-size:14.5px;padding:8px 12px;border-radius:999px;background:var(--pan)}
+nav.scroll a:focus-visible{outline:2px solid var(--or)}
+section{border-bottom:1px solid var(--rule)}
+.tag{display:inline-block;font-size:13.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--pan);color:var(--mut);margin-bottom:10px}
+.q{font:600 19px/1.4 "Source Serif 4",serif;background:var(--pan);padding:14px 18px;border-radius:10px;max-width:none;margin:8px 0 18px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
+.steps{list-style:none;padding:0;margin:0 0 12px;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 12px 40px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 14px/28px "Be Vietnam Pro";text-align:center}
+.why{list-style:none;padding:0;margin:0}
+.why li{padding:10px 0;border-top:1px solid var(--rule)}
+.why b{display:block}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:16px 0 22px}
+.chain div{flex:1 1 160px;background:var(--pan);border-radius:10px;padding:12px 14px;font-size:15px}
+.chain div b{display:block;font-size:16px}
+.chain div:nth-child(3){background:color-mix(in srgb,var(--bl) 14%,var(--bg))}
+.chain div:nth-child(4){background:color-mix(in srgb,var(--or) 14%,var(--bg))}
+figure{margin:0 0 14px}
+figure .img{background:#fff;border-radius:10px;padding:10px;border:1px solid var(--rule)}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+.read{list-style:none;padding:0;margin:0}
+.read li{padding:8px 0 8px 28px;position:relative}
+.read li::before{content:"";position:absolute;left:4px;top:16px;width:12px;height:12px;border-radius:3px;background:var(--k,var(--ink))}
+.box{border:1px solid var(--rule);border-radius:10px;padding:14px 18px;margin:14px 0}
+.box.warn{border-color:color-mix(in srgb,var(--or) 50%,var(--rule))}
+.box h4{margin:0 0 6px;font-size:15.5px}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mut);font-size:13.5px}
+td.ok{color:var(--gr);font-weight:600}
+.pred td,.pred th{white-space:normal;text-align:left}
+.big{font:700 clamp(30px,4vw,44px)/1 "Source Serif 4",serif}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0 16px}
+.figs div{background:var(--pan);border-radius:10px;padding:14px 16px}
+.figs small{display:block;color:var(--mut);font-size:14px;margin-top:4px;line-height:1.4}
+.wid{background:var(--pan);border-radius:12px;padding:16px 18px;margin:16px 0}
+.wid .ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
+.wid label{font-size:15px;font-weight:600}
+input[type=range]{width:min(320px,100%);accent-color:var(--or);height:44px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.seg button{font:600 14.5px "Be Vietnam Pro";border:0;background:transparent;color:var(--ink);padding:0 14px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.spec{display:flex;align-items:flex-end;gap:4px;height:150px;border-bottom:1px solid var(--mut)}
+.spec span{flex:1;background:var(--mut);opacity:.55;border-radius:3px 3px 0 0;transition:height .2s}
+.spec span.hot{background:var(--or);opacity:1}
+.ax{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px}
+#specTxt{font-size:15px;margin-top:10px}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;font-size:14.5px;margin:10px 0 16px}
+.bars .lab{color:var(--mut);text-align:right}
+.bars .row{display:flex;flex-direction:column;gap:3px}
+.bars .b{height:20px;border-radius:0 4px 4px 0;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;color:#fff;font-size:13px;font-weight:600;white-space:nowrap}
+.bv{background:var(--or)}.bu{background:var(--bl)}
+.key{display:flex;gap:16px;font-size:14px;color:var(--mut);flex-wrap:wrap}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--k)}
+#lc{width:100%;height:300px;display:block}
+#lc text{font:13px "Be Vietnam Pro",sans-serif;fill:var(--mut)}
+#lc .lbl{font-weight:600;font-size:13.5px}
+.weak{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.weak div{background:var(--pan);border-radius:10px;padding:14px 16px}
+.weak b{display:block;margin-bottom:4px}
+.weak p{font-size:15px;margin:0 0 6px}
+.weak .say{font-style:italic;color:var(--mut)}
+.def{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:0 18px;margin:0}
+.def dt{font-weight:600;padding:9px 0;border-top:1px solid var(--rule)}
+.def dd{margin:0;padding:9px 0;border-top:1px solid var(--rule)}
+footer{padding:24px max(5vw,16px);color:var(--mut);font-size:14px}
+@media(max-width:860px){.hero,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.def{grid-template-columns:minmax(0,1fr)}.def dd{border-top:0;padding-top:0}.map a{min-height:0}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.spec span{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap hero">
+  <div>
+    <h1>Bốn thí nghiệm, hai câu hỏi</h1>
+    <p class="lead">Mỗi câu hỏi được kiểm hai lần. Lần đầu bằng mô phỏng, nơi biết trước đáp án, để xem công thức có khớp đến từng con số không. Lần sau trên CIFAR-10 với mạng thật, để xem hiệu ứng có xuất hiện và lớn cỡ nào. Mỗi thí nghiệm chỉ đổi đúng một yếu tố, giữ nguyên mọi thứ khác.</p>
+  </div>
+  <div class="map" aria-label="Bản đồ bốn thí nghiệm">
+    <span></span><span class="h">Mô phỏng: biết trước đáp án</span><span class="h">CIFAR-10: mạng thật</span>
+    <span class="r">H1</span>
+    <a href="#h1sim"><i>Slide 13</i><b class="c-or">4,5×</b><small>rủi ro giảm khi nhãn ở hướng phương sai lớn; tăng 0,65 → 1,00 khi ở hướng nhỏ</small></a>
+    <a href="#h1cifar"><i>Slide 14</i><b class="c-or">52,7 → 20,2</b><small>độ chính xác 1-shot khi ép tròn; đủ nhãn thì vẫn 86%</small></a>
+    <span class="r">H3</span>
+    <a href="#h3sim"><i>Slide 15</i><b class="c-bl">≤ 0,006</b><small>V lệch khỏi dự đoán 1 − 1/n; U giữ ở 1,000 ± 0,005</small></a>
+    <a href="#h3cifar"><i>Slide 16</i><b class="c-bl">+1,4 điểm</b><small>U hơn V ở n = 8; cả hai mất 17 điểm khi n nhỏ</small></a>
+  </div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Mục lục">
+  <a href="#logic">Vì sao thiết kế thế này</a><a href="#setup">Thiết lập chung</a><a href="#h1sim">H1 · mô phỏng</a><a href="#h1cifar">H1 · CIFAR-10</a><a href="#h3sim">H3 · mô phỏng</a><a href="#h3cifar">H3 · CIFAR-10</a><a href="#weak">Hạn chế nên tự nói</a>
+</nav>
+
+<main>
+<!-- ============================================================ logic -->
+<section id="logic" class="band"><div class="wrap">
+  <span class="tag">Slide 12</span>
+  <h2>Từ mệnh đề đến thí nghiệm</h2>
+  <p>Phần lý thuyết đưa ra bốn mệnh đề. Mỗi mệnh đề được biến thành một dự đoán có con số cụ thể, rồi mới thiết kế thí nghiệm để dự đoán đó có thể sai một cách rõ ràng.</p>
+  <div class="chain">
+    <div><b>Mệnh đề</b>Ví dụ: ước lượng V có độ chệch B(P)/n.</div>
+    <div><b>Dự đoán có số</b>Đám mây co về đúng 1 − 1/n, không phải "co một chút".</div>
+    <div><b>Mô phỏng</b>Biết đáp án đúng, nên kiểm được từng con số.</div>
+    <div><b>Mạng thật</b>Hỏi tiếp: hiệu ứng có xuất hiện và có đáng kể không?</div>
+  </div>
+  <div class="cols">
+    <ul class="why">
+      <li><b>Đổi đúng một yếu tố</b>H1 chỉ đổi hình dạng đám mây (mức méo γ). H3 chỉ đổi cách ước lượng (V hay U) và cỡ nhóm n. Mọi thứ khác giữ nguyên, nên mọi chênh lệch đều do yếu tố đó gây ra.</li>
+      <li><b>Mô phỏng trước</b>Trong mô phỏng, phân phối thật và hệ số đúng đều đã biết. Nhờ vậy tính được sai số chính xác, và một dự đoán như 1 − 1/n có thể bị bác bỏ rõ ràng.</li>
+      <li><b>Mạng thật sau</b>Một hiệu ứng có thể đúng về lý thuyết nhưng nhỏ không đáng kể. Phải đo trên mạng thật mới biết: H1 hóa ra lớn, H3 hóa ra nhỏ.</li>
+    </ul>
+    <div class="scroll">
+      <table class="pred stack">
+        <thead><tr><th>Mệnh đề</th><th>Dự đoán</th><th>Kiểm ở</th><th>Kết quả</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Đủ nhãn: đổi hình dạng không đổi độ chính xác</td><td>CIFAR-10</td><td class="ok">Đúng (86,1–86,2)</td></tr>
+          <tr><td>2</td><td>Ít nhãn: ép tròn có hại nếu nhãn nằm ở hướng phương sai lớn</td><td>Mô phỏng + CIFAR-10</td><td class="ok">Đúng (53 → 20)</td></tr>
+          <tr><td>3</td><td>V co đám mây về 1 − 1/n</td><td>Mô phỏng</td><td class="ok">Đúng (≤ 0,006)</td></tr>
+          <tr><td>3, 4</td><td>Số hạng SIGReg của V tỉ lệ 1/n; U loại bỏ được</td><td>CIFAR-10</td><td class="ok">Đúng, lợi ích nhỏ</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>Thứ tự trình bày đi theo phần lý thuyết: H1 trước (slide 13–14), H3 sau (slide 15–16).</p>
+</div></section>
+
+<!-- ============================================================ setup -->
+<section id="setup" class="band"><div class="wrap">
+  <span class="tag">Slide 12</span>
+  <h2>Thiết lập chung trên CIFAR-10</h2>
+  <p>Hai thí nghiệm trên dữ liệu thật dùng chung một quy trình. Các con số đều lấy từ báo cáo.</p>
+  <dl class="def">
+    <dt>Dữ liệu</dt><dd>CIFAR-10: 60 nghìn ảnh màu 32×32, 10 loại (máy bay, ô tô, chim, mèo…). 50 nghìn ảnh để huấn luyện, 10 nghìn để kiểm tra.</dd>
+    <dt>Mạng</dt><dd>ResNet-18 bản cho ảnh nhỏ (lớp đầu 3×3, bỏ max-pooling), cho ra đặc trưng 512 chiều (gọi là <em>backbone</em>). Phía sau là projector 512 → 2048 → 2048 → 64. SIGReg tác động lên đầu ra 64 chiều của projector.</dd>
+    <dt>Huấn luyện</dt><dd>Loss LeJEPA với 4 view tăng cường mỗi ảnh, batch 256, AdamW (learning rate 2·10⁻³, weight decay 0,05), SIGReg chiếu lên M = 512 hướng ngẫu nhiên, rút lại mỗi bước. Thí nghiệm H3 chạy 50 epoch với λ = 0,05. Thí nghiệm H1 dùng 6 mô hình 100 epoch có sẵn với λ = 0,02: 3 seed cho EP và 3 seed cho 2M.</dd>
+    <dt>Probe</dt><dd>Đóng băng mạng, rồi chỉ huấn luyện một bộ phân loại đơn giản trên đặc trưng. Đây là cách chuẩn để chấm chất lượng biểu diễn tự giám sát. Probe tuyến tính (hồi quy logistic) và kNN (k = 20) dùng cho H3. H1 dùng ridge: hồi quy trên nhãn one-hot, có lời giải dạng đóng nên tính được cả dải mức phạt cùng lúc.</dd>
+    <dt>Thống kê</dt><dd>Ghi rõ số seed ở từng bảng. Mỗi lần chạy 100 epoch mất khoảng 1,5 giờ trên GPU T4 miễn phí (Kaggle, Colab), tổng cộng khoảng 40–50 giờ GPU.</dd>
+  </dl>
+</div></section>
+
+<!-- ============================================================ H1 sim -->
+<section id="h1sim" class="band"><div class="wrap">
+  <span class="tag">Slide 13 · H1 · Mệnh đề 1 và 2</span>
+  <h2>H1 mô phỏng: thứ hạng tùy nhãn nằm ở đâu</h2>
+  <p class="q">Với cùng một lượng thông tin, đám mây tròn hay đám mây méo giúp bộ phân loại tuyến tính học tốt hơn khi có ít nhãn?</p>
+
+  <div class="cols">
+    <div>
+      <h3>Vì sao làm như vậy</h3>
+      <ul class="why">
+        <li><b>Giữ nguyên thông tin, chỉ đổi hình dạng</b>Mọi mức méo dùng chung một bộ đặc trưng z, chỉ co giãn từng trục. Phép co giãn khả nghịch, nên mọi bộ phân loại tuyến tính vẫn học được đúng những hàm như cũ (Mệnh đề 1). Chênh lệch chỉ có thể đến từ hình dạng.</li>
+        <li><b>Hai kiểu nhãn đối lập</b>Mệnh đề 2 dự đoán thứ hạng tròn/méo phụ thuộc vào việc nhãn nằm ở hướng nào. Vì vậy đặt nhãn ở hai cực: 8 hướng phương sai lớn nhất (panel trái) và 8 hướng phương sai nhỏ nhất (panel phải). Panel phải chính là trường hợp xấu nhất mà Lemma 1 của LeJEPA dùng để lập luận.</li>
+        <li><b>Ít mẫu: n = 32 &lt; K = 64</b>Khi có ít nhãn, mức phạt mới quan trọng. Mình cũng chạy n = 512 để kiểm Mệnh đề 1, nhưng trên hình chỉ vẽ n = 32.</li>
+        <li><b>Tính sai số chính xác</b>Hệ số đúng đã biết, nên sai số tính thẳng bằng công thức, không cần tập kiểm tra. Lặp 300 lần, và mọi mức méo dùng chung dữ liệu của mỗi lần.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Các bước</h3>
+      <ol class="steps">
+        <li>Rút hệ số đúng β có độ dài 1, chỉ khác 0 ở 8 hướng lớn (trái) hoặc 8 hướng nhỏ (phải).</li>
+        <li>Rút 32 mẫu z ~ N(0, I₆₄), nhãn y = zᵀβ + 0,5·nhiễu.</li>
+        <li>Với mỗi γ ∈ {0; 0,5; 1; 1,5; 2}: kéo méo F = z·√ℓ, trong đó ℓₖ ∝ k<sup>−γ</sup> và trung bình ℓ bằng 1. Hệ số đúng trong tọa độ mới là β/√ℓ.</li>
+        <li>Fit ridge với 37 mức phạt λ từ 10⁻⁶ đến 10³, rồi tính sai số cho từng mức.</li>
+        <li>Lặp 300 lần, lấy trung bình, rồi vẽ hai đường: phạt tối ưu và phạt → 0.</li>
+      </ol>
+      <div class="box">
+        <h4>Đo cái gì: excess risk</h4>
+        <p>risk = E<sub>x</sub>[(xᵀb̂ − xᵀb)²] = (b̂ − b)ᵀ Cov(x) (b̂ − b): bình phương độ lệch trung bình giữa dự đoán của mô hình và dự đoán đúng trên vô số mẫu mới. Phần nhiễu không tránh được đã bị trừ đi. Vì ‖β‖ = 1, <b>risk = 1</b> nghĩa là tệ ngang việc luôn đoán 0. <b>risk = 0,14</b> nghĩa là chỉ bỏ sót 14% tín hiệu.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wid" aria-label="Minh họa phép kéo méo phổ">
+    <div class="ctl">
+      <label for="g">Mức méo γ = <span id="gv">1,0</span></label>
+      <input type="range" id="g" min="0" max="2" step="0.1" value="1">
+      <span class="seg" role="group" aria-label="Nhãn nằm ở đâu"><button id="tTop" aria-pressed="true">Nhãn ở hướng lớn</button><button id="tBot" aria-pressed="false">Nhãn ở hướng nhỏ</button></span>
+    </div>
+    <div class="spec" id="spec" aria-hidden="true"></div>
+    <div class="ax"><span>hướng 1 (phương sai lớn nhất)</span><span>hướng 16</span></div>
+    <p id="specTxt"></p>
+    <small style="color:var(--mut)">Minh họa với 16 hướng thay cho 64. Cột cam là các hướng mang nhãn.</small>
+  </div>
+
+  <h3>Cách đọc biểu đồ</h3>
+  <div class="cols">
+    <figure><div class="img"><img src="fig/h1_sim.png" alt="Excess risk của ridge theo mức méo gamma, panel trái nhãn ở hướng phương sai lớn, panel phải nhãn ở hướng phương sai nhỏ" width="1100" height="503"></div>
+      <figcaption>Hình trên slide 13 (n = 32, trung bình 300 lần lặp).</figcaption></figure>
+    <ul class="read">
+      <li style="--k:var(--mut)"><b>Trục ngang:</b> mức méo γ. 0 là tròn đều, 2 là méo mạnh.</li>
+      <li style="--k:var(--mut)"><b>Trục dọc:</b> sai số, thang log. Thấp hơn là tốt hơn. Mức 1 tương đương không học được gì.</li>
+      <li style="--k:var(--or)"><b>Đường cam, phạt tối ưu:</b> mỗi γ được chọn λ tốt nhất của riêng nó. Theo Mệnh đề 2, ridge khi đó ngầm tin rằng hệ số lớn nằm ở hướng phương sai lớn. Niềm tin đúng (trái) thì sai số giảm. Niềm tin sai (phải) thì sai số tăng đến khi λ tốt nhất là "không học gì".</li>
+      <li style="--k:var(--mut)"><b>Đường xám, phạt → 0:</b> vì n &lt; K, có vô số nghiệm khớp hoàn hảo, và ridge chọn nghiệm có chuẩn nhỏ nhất. Chuẩn đó phụ thuộc hệ tọa độ, nên đường xám vẫn đổi theo γ. Ở panel phải nó lên tới 2,41, tệ hơn đoán 0.</li>
+      <li style="--k:var(--gr)"><b>Ở γ = 0 hai panel gần bằng nhau</b> (0,64 và 0,65): đám mây tròn không "biết" nhãn ở đâu, nên không thiên vị bên nào.</li>
+    </ul>
+  </div>
+
+  <div class="scroll">
+  <table>
+    <thead><tr><th>γ</th><th>Trái: phạt tối ưu</th><th>Trái: phạt → 0</th><th>Phải: phạt tối ưu</th><th>Phải: phạt → 0</th></tr></thead>
+    <tbody>
+      <tr><td>0 (tròn)</td><td>0,643</td><td>0,753</td><td>0,651</td><td>0,767</td></tr>
+      <tr><td>0,5</td><td>0,355</td><td>0,457</td><td>0,851</td><td>1,060</td></tr>
+      <tr><td>1</td><td>0,226</td><td>0,390</td><td>0,994</td><td>1,455</td></tr>
+      <tr><td>1,5</td><td>0,167</td><td>0,419</td><td>1,000</td><td>1,909</td></tr>
+      <tr><td>2</td><td><b>0,141</b></td><td>0,484</td><td><b>1,000</b></td><td>2,406</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="box">
+    <h4>Kiểm Mệnh đề 1 với n = 512 &gt; K</h4>
+    <p>Khi có nhiều mẫu hơn số chiều và phạt → 0, nghiệm là duy nhất và không phụ thuộc hệ tọa độ. Số liệu khớp: sai số là 0,037 ở mọi γ (panel trái) và 0,036 ở mọi γ (panel phải). Chú thích dưới hình trên slide 13 nói về trường hợp này, không phải đường xám đang vẽ. Nếu bị hỏi "sao đường xám không phẳng", hãy trả lời bằng con số này.</p>
+  </div>
+  <div class="box warn">
+    <h4>Hạn chế</h4>
+    <p>Mức phạt tối ưu được chọn dựa trên sai số thật, tức là "biết trước đáp án". Cách chọn này công bằng giữa các γ, nhưng con số tuyệt đối lạc quan hơn so với chọn bằng cross-validation. Mô phỏng cũng chỉ dùng dữ liệu Gauss tuyến tính. Với nhãn trải đều mọi hướng, đám mây tròn là tốt nhất, đúng như LeJEPA nói.</p>
+  </div>
+</div></section>
+
+<!-- ============================================================ H1 CIFAR -->
+<section id="h1cifar" class="band"><div class="wrap">
+  <span class="tag">Slide 14 · H1 · Mệnh đề 1 và 2</span>
+  <h2>H1 trên CIFAR-10: ép tròn phá few-shot</h2>
+  <p class="q">Đặc trưng thật của LeJEPA rơi vào trường hợp nào của mô phỏng: nhãn ở hướng lớn hay hướng nhỏ? Ép đám mây tròn đều có hại không?</p>
+
+  <div class="cols">
+    <div>
+      <h3>Vì sao làm như vậy</h3>
+      <ul class="why">
+        <li><b>Không huấn luyện lại, chỉ biến đổi sau</b>Nếu huấn luyện lại với hình dạng khác, mạng sẽ học ra đặc trưng khác hẳn, và không tách được tác động của hình dạng. Vì vậy mình lấy đặc trưng đã học rồi chỉ đổi phổ của nó. Thông tin giữ nguyên, chỉ hình dạng thay đổi, đúng như trong mô phỏng.</li>
+        <li><b>Dùng cùng phép biến đổi γ như mô phỏng</b>Phân tích thành phần chính Σ = UΛUᵀ, rồi đổi đặc trưng thành UΛ<sup>(γ−1)/2</sup>Uᵀh, nên phổ λₖ trở thành λₖ<sup>γ</sup>. γ = 1 giữ nguyên, γ = 0 là whitening (ép tròn đều), γ = 2 làm méo hơn. Phép biến đổi được ước lượng trên 50 nghìn ảnh huấn luyện, không dùng nhãn.</li>
+        <li><b>Hai chế độ nhãn</b>Đủ 50 nghìn nhãn để kiểm Mệnh đề 1 (không được thay đổi). Chỉ 1 hoặc 10 ảnh mỗi loại để kiểm Mệnh đề 2 (nơi mức phạt có tác dụng).</li>
+        <li><b>Chọn mức phạt không nhìn tập kiểm tra</b>Ridge chọn λ bằng leave-one-out trên chính các ảnh có nhãn. Khác với mô phỏng, ở đây không "biết trước đáp án".</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Các bước</h3>
+      <ol class="steps">
+        <li>Lấy đặc trưng backbone 512 chiều của 6 mô hình (EP và 2M, mỗi loại 3 seed, 100 epoch).</li>
+        <li>Với mỗi γ ∈ {0; 0,25; 0,5; 1; 1,5; 2}: biến đổi phổ, chuẩn hóa để phương sai trung bình mỗi chiều bằng 1.</li>
+        <li>Huấn luyện ridge classifier với 1 ảnh, 10 ảnh mỗi loại (10 lần rút ngẫu nhiên), hoặc toàn bộ 50 nghìn ảnh.</li>
+        <li>Đo độ chính xác trên 10 nghìn ảnh kiểm tra, trung bình theo seed (độ lệch chuẩn ≤ 0,6).</li>
+        <li>Đo thêm: tán xạ giữa các lớp nằm ở bao nhiêu thành phần chính đầu, tức nhãn nằm ở hướng nào.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h3>Kết quả (mô hình EP)</h3>
+  <svg id="lc" role="img" aria-label="Độ chính xác theo gamma: đủ nhãn phẳng ở 86, 10-shot từ 39 lên 79, 1-shot từ 20 lên 55"></svg>
+  <div class="cols">
+    <ul class="read">
+      <li style="--k:var(--ink)"><b>Đường trên cùng phẳng</b> ở 86,1–86,2: đủ nhãn thì hình dạng không quan trọng. Đúng Mệnh đề 1, trên dữ liệu thật.</li>
+      <li style="--k:var(--or)"><b>1-shot tụt từ 52,7 xuống 20,2</b> khi ép tròn (γ = 0). 10-shot tụt từ 75,5 xuống 39,1. Làm méo hơn (γ = 2) còn giúp thêm một chút: 55,4 và 78,8.</li>
+      <li style="--k:var(--bl)"><b>Vì sao:</b> CIFAR-10 thuộc trường hợp panel trái của mô phỏng. Ép tròn làm vài hướng mang nhãn bị nhấn chìm giữa hàng trăm hướng nhiễu được khuếch đại lên ngang nhau.</li>
+    </ul>
+    <div>
+      <div class="figs">
+        <div><span class="big" style="color:var(--or)">98%</span><small>tán xạ giữa các lớp nằm trong 5% thành phần chính đầu (26/512), ở cả 6 mô hình (98,0–98,7%)</small></div>
+        <div><span class="big" style="color:var(--bl)">0,87–0,89</span><small>tương quan Spearman giữa độ phân tách lớp (tỉ số Fisher) và phương sai của từng hướng</small></div>
+      </div>
+      <p style="font-size:15px">"Tán xạ giữa các lớp" đo xem tâm của 10 loại tách nhau bao xa theo từng hướng. Nó dồn gần hết vào các hướng phương sai lớn, nghĩa là nhãn nằm ở "đại lộ".</p>
+    </div>
+  </div>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>γ</th><th>EP 1-shot</th><th>EP 10-shot</th><th>EP đủ nhãn</th><th>2M 1-shot</th><th>2M 10-shot</th><th>2M đủ nhãn</th></tr></thead>
+    <tbody>
+      <tr><td>0 (whitening)</td><td>20,2</td><td>39,1</td><td>86,2</td><td>20,1</td><td>38,2</td><td>84,1</td></tr>
+      <tr><td>0,5</td><td>41,4</td><td>71,4</td><td>86,1</td><td>40,7</td><td>68,7</td><td>84,0</td></tr>
+      <tr><td>1 (gốc)</td><td>52,7</td><td>75,5</td><td>86,1</td><td>49,6</td><td>75,6</td><td>84,0</td></tr>
+      <tr><td>2</td><td><b>55,4</b></td><td><b>78,8</b></td><td>86,1</td><td><b>50,1</b></td><td><b>76,5</b></td><td>84,1</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Chi tiết phụ: EP hơn 2M ở 1-shot 3,1 điểm khi γ = 1 và 5,3 điểm khi γ = 2, nhưng hết hẳn khi γ = 0. Lợi thế của EP vì vậy nằm ở cấu trúc phổ mà mạng học được.</p>
+  <div class="box warn">
+    <h4>Hạn chế</h4>
+    <p>Đây là biến đổi sau huấn luyện, chưa phải huấn luyện ra đặc trưng tròn ngay từ đầu. Probe là ridge classifier, không phải hồi quy logistic, nên 86,1% ở đây khác 87,3% của probe tuyến tính trong bảng H2. Kết quả chỉ trên CIFAR-10 với ResNet-18.</p>
+  </div>
+</div></section>
+
+<!-- ============================================================ H3 sim -->
+<section id="h3sim" class="band"><div class="wrap">
+  <span class="tag">Slide 15 · H3 · Mệnh đề 3 và 4</span>
+  <h2>H3 mô phỏng: V co về đúng 1 − 1/n</h2>
+  <p class="q">Khi tính SIGReg trên từng nhóm n mẫu, đám mây có co lại đúng như công thức 1 − 1/n của Mệnh đề 3 không? Bản sửa U (Mệnh đề 4) có giữ nó ở 1 không?</p>
+
+  <div class="cols">
+    <div>
+      <h3>Vì sao làm như vậy</h3>
+      <ul class="why">
+        <li><b>Chỉ để lại SIGReg</b>Đặt λ = 1 nên số hạng dự đoán bị tắt. Khi đó đáp án đúng đã biết: một ước lượng không chệch phải đưa độ lệch chuẩn về đúng 1. Mọi độ co còn lại đều là độ chệch của ước lượng.</li>
+        <li><b>Encoder tuyến tính</b>z = Wx (32 → 16 chiều), dữ liệu Gauss. Mọi tham số được cập nhật ở mỗi bước nên hội tụ chắc chắn. Mình đã thử phương án cho mỗi điểm một embedding tự do, nhưng với nhóm nhỏ thì mỗi điểm quá ít được cập nhật nên không hội tụ. Phương án đó được giữ trong code để tham khảo, không dùng.</li>
+        <li><b>Dải n rộng, từ 4 đến 256</b>Dự đoán 1 − 1/n thay đổi mạnh ở n nhỏ (0,75 khi n = 4) và gần 1 ở n lớn, nên dải này kiểm được cả hình dạng đường cong.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Các bước</h3>
+      <ol class="steps">
+        <li>Mỗi bước: rút 256 mẫu x ~ N(0, I₃₂) và tính z = Wx.</li>
+        <li>Chia 256 mẫu thành các nhóm n mẫu, tính SIGReg (EP, 256 hướng) trên từng nhóm theo V hoặc U, rồi lấy trung bình.</li>
+        <li>Adam, learning rate 0,01, 2000 bước. Lặp với 2 seed cho mỗi n ∈ {4, 8, …, 256}.</li>
+        <li>Đo: độ lệch chuẩn của z theo 1024 hướng ngẫu nhiên, trên 20 nghìn mẫu mới, rồi lấy trung bình.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h3>Cách đọc biểu đồ</h3>
+  <div class="cols">
+    <figure><div class="img"><img src="fig/h3_sim.png" alt="Độ lệch chuẩn embedding theo n: V nằm trên đường dự đoán 1 trừ 1 chia n, U giữ ở 1" width="820" height="514"></div>
+      <figcaption>Hình trên slide 15 (trung bình 2 seed).</figcaption></figure>
+    <ul class="read">
+      <li style="--k:var(--mut)"><b>Trục ngang:</b> cỡ nhóm n, thang log cơ số 2.</li>
+      <li style="--k:var(--ink)"><b>Đường chấm:</b> dự đoán 1 − 1/n của Mệnh đề 3, vẽ trước khi chạy.</li>
+      <li style="--k:var(--or)"><b>Đường cam (V, bản gốc):</b> nằm đè lên đường dự đoán. Lệch lớn nhất chỉ 0,006 (ở n = 8).</li>
+      <li style="--k:var(--bl)"><b>Đường xanh (U, bản sửa):</b> nằm ngang ở 1,000 ± 0,005 với mọi n. Bỏ đường chéo là hết chệch.</li>
+      <li style="--k:var(--gr)"><b>Ý nghĩa:</b> công thức trên giấy dự đoán đúng con số, không chỉ đúng chiều.</li>
+    </ul>
+  </div>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>n</th><th>Dự đoán 1 − 1/n</th><th>V (gốc)</th><th>Lệch</th><th>U (sửa)</th></tr></thead>
+    <tbody id="h3t"></tbody>
+  </table>
+  </div>
+  <div class="box warn">
+    <h4>Hạn chế</h4>
+    <p>Khi bật lại số hạng dự đoán (một LeJEPA tuyến tính có view nhiễu, xem báo cáo, hình 1 bên phải), đám mây còn co thêm 0,5–4% tùy λ. Phần co thêm này do số hạng dự đoán kéo, U không loại bỏ được. U chỉ sửa phần chệch của ước lượng.</p>
+  </div>
+</div></section>
+
+<!-- ============================================================ H3 CIFAR -->
+<section id="h3cifar" class="band"><div class="wrap">
+  <span class="tag">Slide 16 · H3 · Mệnh đề 3 và 4</span>
+  <h2>H3 trên CIFAR-10: chệch có thật, nhưng nhỏ</h2>
+  <p class="q">Trên mạng thật, độ chệch có xuất hiện đúng dạng 1/n không? Sửa bằng U có làm đặc trưng tốt hơn không, và hơn bao nhiêu?</p>
+
+  <div class="cols">
+    <div>
+      <h3>Vì sao làm như vậy</h3>
+      <ul class="why">
+        <li><b>Giữ batch 256, chỉ đổi cỡ nhóm tính SIGReg</b>Nếu giảm batch thật, thì số bước, độ nhiễu gradient của số hạng dự đoán và nhiều thứ khác đều đổi theo. Thay vào đó, mỗi batch 256 được chia thành các nhóm rời n ảnh, SIGReg tính trên từng nhóm, lấy trung bình rồi nhân với 256. Nhờ vậy chỉ có số hạng chệch B(P)/n thay đổi.</li>
+        <li><b>So V với U ở cùng n</b>Hai bản khác nhau đúng một dòng code, nên chênh lệch giữa chúng chính là tác động của độ chệch.</li>
+        <li><b>Ghi lại giá trị số hạng SIGReg</b>Giá trị này là "dấu vân tay" của độ chệch. Nếu Mệnh đề 3 đúng, với V nó phải giảm một nửa mỗi khi n gấp đôi.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Các bước</h3>
+      <ol class="steps">
+        <li>Huấn luyện LeJEPA 50 epoch, λ = 0,05, batch 256, với n ∈ {8, 16, 32, 64, 256} và cả V lẫn U.</li>
+        <li>n = 16 chạy 3 seed. Các n khác chạy 1 seed (dao động giữa các lần chạy khoảng 0,1 điểm).</li>
+        <li>Đo độ chính xác của probe tuyến tính và kNN (cosine) trên backbone, cùng giá trị số hạng SIGReg cuối huấn luyện.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h3>Độ chính xác probe tuyến tính (%)</h3>
+      <div class="key"><span style="--k:var(--or)">V (gốc)</span><span style="--k:var(--bl)">U (sửa)</span></div>
+      <div class="bars" id="accBars"></div>
+    </div>
+    <div>
+      <h3>Số hạng SIGReg cuối huấn luyện (V)</h3>
+      <div class="key"><span style="--k:var(--or)">giảm một nửa khi n gấp đôi, ≈ 260/n</span></div>
+      <div class="bars" id="sigBars"></div>
+      <p style="font-size:15px">Với U, số hạng này gần 0 (0,35; 0,15; 0,01; −0,11; −0,28). U có thể âm vì nó là ước lượng không chệch của một đại lượng gần 0.</p>
+    </div>
+  </div>
+
+  <h3>Cách đọc kết quả</h3>
+  <ul class="read">
+    <li style="--k:var(--or)"><b>Dấu vân tay của độ chệch:</b> số hạng của V giảm 32,1 → 16,6 → 8,35 → 4,08 khi n = 8 → 64, đúng dạng B/n. Độ chệch có thật trên mạng thật.</li>
+    <li style="--k:var(--bl)"><b>U không bao giờ tệ hơn V:</b> hơn 1,4 điểm ở n = 8, hơn 0,9 ± 0,4 ở n = 16 (3 seed), ngang nhau ở n = 256. kNN cho cùng xu hướng: 60,6 so với 58,9 ở n = 8.</li>
+    <li style="--k:var(--ink)"><b>Nhưng phương sai lấn át:</b> từ n = 256 xuống 8, cả hai bản đều mất khoảng 17 điểm (83,1 → 66,2 và 83,3 → 67,6). Sửa chệch chỉ lấy lại 1,4 điểm. Ở n nhỏ, vấn đề chính là ước lượng quá nhiễu.</li>
+    <li style="--k:var(--gr)"><b>Ý nghĩa thực tế:</b> với batch 256 như thường dùng, độ chệch chỉ khoảng 1/256 ≈ 0,4%. U đáng dùng khi tính SIGReg riêng trên từng thiết bị với nhóm nhỏ, vì đó là bản sửa miễn phí.</li>
+  </ul>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>n</th><th>V: tuyến tính / kNN</th><th>U: tuyến tính / kNN</th><th>Số hạng SIGReg V / U</th></tr></thead>
+    <tbody>
+      <tr><td>8</td><td>66,2 / 58,9</td><td><b>67,6 / 60,6</b></td><td>32,1 / 0,35</td></tr>
+      <tr><td>16</td><td>71,3 / 64,5</td><td><b>72,1 / 65,6</b></td><td>16,6 / 0,15</td></tr>
+      <tr><td>32</td><td>75,4 / 70,4</td><td>75,4 / <b>70,9</b></td><td>8,35 / 0,01</td></tr>
+      <tr><td>64</td><td>77,8 / 74,1</td><td><b>78,7 / 74,5</b></td><td>4,08 / −0,11</td></tr>
+      <tr><td>256 (cả batch)</td><td>83,1 / 80,7</td><td>83,3 / 80,7</td><td>0,77 / −0,28</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="box warn">
+    <h4>Hạn chế</h4>
+    <p>Phần lớn các n chỉ có 1 seed, và chỉ huấn luyện 50 epoch. Lợi ích của U nhỏ, nên nói thẳng điều đó. Bản U trong code của mình chậm hơn 10% mỗi epoch (57 so với 52 giây), nhưng đó là do cách cài đặt; độ phức tạp vẫn là O(nM).</p>
+  </div>
+</div></section>
+
+<!-- ============================================================ weak -->
+<section id="weak" class="band"><div class="wrap">
+  <h2>Hạn chế nên tự nói trước khi bị hỏi</h2>
+  <p>Chủ động nêu giới hạn sẽ tăng độ tin cậy. Mỗi ô có một câu mẫu để nói.</p>
+  <div class="weak">
+    <div><b>Quy mô nhỏ</b><p>Chỉ dùng CIFAR-10 và ResNet-18. Bài báo gốc chạy ImageNet với ViT.</p><p class="say">"Kết quả của em ở quy mô nhỏ, nhưng các mệnh đề là toán, không phụ thuộc quy mô."</p></div>
+    <div><b>H1 mô phỏng chọn λ theo đáp án</b><p>Mức phạt tối ưu được chọn dựa trên sai số thật.</p><p class="say">"Em chọn như vậy để so sánh công bằng giữa các mức méo. Trên CIFAR-10 thì em chọn bằng leave-one-out, không nhìn tập kiểm tra."</p></div>
+    <div><b>H1 CIFAR là biến đổi sau huấn luyện</b><p>Chưa huấn luyện ra đặc trưng tròn ngay từ đầu.</p><p class="say">"Em cố ý làm vậy để giữ nguyên thông tin và chỉ đổi hình dạng."</p></div>
+    <div><b>H3 CIFAR ít seed, lợi ích nhỏ</b><p>Chỉ n = 16 có 3 seed. U hơn khoảng 1 điểm khi n nhỏ.</p><p class="say">"Độ chệch có thật và sửa miễn phí, nhưng ở batch thường dùng thì gần như không đáng kể."</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer>Số liệu lấy từ báo cáo và các file kết quả của dự án: results/synthetic/h1.json, h3_B.json và bảng 1, 2 trong báo cáo. Hình mô phỏng là hình trên slide.</footer>
+
+<script>
+{
+const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
+
+/* γ spectrum widget */
+const K=16,spec=document.getElementById('spec'),g=document.getElementById('g'),gv=document.getElementById('gv'),txt=document.getElementById('specTxt');
+const tTop=document.getElementById('tTop'),tBot=document.getElementById('tBot');
+let top=true;
+const lam=gam=>{const l=Array.from({length:K},(_,k)=>(k+1)**(-gam));const m=l.reduce((a,b)=>a+b,0)/K;return l.map(x=>x/m)};
+const MAX=Math.max(...lam(2));
+spec.innerHTML=Array.from({length:K},()=>'<span></span>').join('');
+const bars=[...spec.children];
+function drawSpec(){
+  const gam=+g.value,l=lam(gam);gv.textContent=fmt(gam,1);
+  bars.forEach((b,i)=>{b.style.height=(Math.max(l[i]/MAX,0.012)*100)+'%';b.classList.toggle('hot',top?i<4:i>=K-4)});
+  const hot=top?l.slice(0,4):l.slice(K-4),share=hot.reduce((a,b)=>a+b,0)/K*100;
+  txt.textContent=gam===0
+    ?'γ = 0: mọi hướng có phương sai bằng nhau, đám mây tròn đều. Bốn hướng mang nhãn chiếm đúng 25% tổng phương sai.'
+    :'Hướng lớn nhất có phương sai gấp '+fmt(l[0]/l[K-1],0)+' lần hướng nhỏ nhất. Bốn hướng mang nhãn chiếm '+fmt(share,0)+'% tổng phương sai'+(top?': ridge dễ tìm thấy chúng.':': ridge coi chúng gần như nhiễu.');
+}
+g.addEventListener('input',drawSpec);
+tTop.addEventListener('click',()=>{top=true;tTop.setAttribute('aria-pressed','true');tBot.setAttribute('aria-pressed','false');drawSpec()});
+tBot.addEventListener('click',()=>{top=false;tBot.setAttribute('aria-pressed','true');tTop.setAttribute('aria-pressed','false');drawSpec()});
+drawSpec();
+
+/* H3 sim table */
+const h3=[[4,.7494,1.0014],[8,.8808,1.0030],[16,.9415,1.0054],[32,.9709,.9959],[64,.9883,1.0052],[128,.9968,1.0035],[256,.9949,.9978]];
+document.getElementById('h3t').innerHTML=h3.map(([n,v,u])=>{const p=1-1/n,d=v-p;return '<tr><td>'+n+'</td><td>'+fmt(p,4)+'</td><td>'+fmt(v,4)+'</td><td>'+(d>=0?'+':'')+fmt(d,4)+'</td><td>'+fmt(u,4)+'</td></tr>'}).join('');
+
+/* H3 CIFAR bars */
+const ns=[8,16,32,64,256],V=[66.2,71.3,75.4,77.8,83.1],U=[67.6,72.1,75.4,78.7,83.3],S=[32.1,16.6,8.35,4.08,0.77];
+document.getElementById('accBars').innerHTML=ns.map((n,i)=>'<span class="lab">n = '+n+'</span><div class="row"><div class="b bv" style="width:'+V[i]+'%">'+fmt(V[i],1)+'</div><div class="b bu" style="width:'+U[i]+'%">'+fmt(U[i],1)+'</div></div>').join('');
+document.getElementById('sigBars').innerHTML=ns.map((n,i)=>'<span class="lab">n = '+n+'</span><div class="row"><div class="b bv" style="width:max('+(S[i]/S[0]*100)+'%,46px)">'+fmt(S[i],S[i]<10?2:1)+'</div></div>').join('');
+
+/* H1 CIFAR line chart */
+const svg=document.getElementById('lc'),NS='http://www.w3.org/2000/svg';
+const G=[0,0.5,1,2],series=[
+  {n:'Đủ 50k nhãn',v:[86.2,86.1,86.1,86.1],c:'--ink'},
+  {n:'10-shot',v:[39.1,71.4,75.5,78.8],c:'--bl'},
+  {n:'1-shot',v:[20.2,41.4,52.7,55.4],c:'--or'}];
+function el(t,a,parent){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);parent.appendChild(e);return e}
+function drawLC(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML='';
+  const narrow=W<520,L=38,R=narrow?92:120,T=14,B=46,x=v=>L+(W-L-R)*v/2,y=v=>T+(H-T-B)*(1-v/100);
+  [0,20,40,60,80,100].forEach(t=>{el('line',{x1:L,x2:W-R,y1:y(t),y2:y(t),stroke:'var(--rule)'},svg);el('text',{x:L-8,y:y(t)+4,'text-anchor':'end'},svg).textContent=t});
+  G.forEach(gm=>{el('text',{x:x(gm),y:H-B+20,'text-anchor':'middle'},svg).textContent=gm===0?(narrow?'0':'0 (tròn)'):gm===1?(narrow?'1':'1 (gốc)'):fmt(gm,gm%1?1:0)});
+  el('text',{x:L+(W-L-R)/2,y:H-6,'text-anchor':'middle'},svg).textContent='mức méo γ';
+  series.forEach(s=>{
+    const col='var('+s.c+')';
+    el('polyline',{points:s.v.map((v,i)=>x(G[i])+','+y(v)).join(' '),fill:'none',stroke:col,'stroke-width':3,'stroke-linejoin':'round'},svg);
+    s.v.forEach((v,i)=>{el('circle',{cx:x(G[i]),cy:y(v),r:4.5,fill:col},svg);
+      if(i===0||(i===s.v.length-1&&s.c!=='--ink')){const t=el('text',{x:x(G[i])+(i?0:9),y:y(v)+(s.c==='--ink'?-10:16),'text-anchor':i?'middle':'start'},svg);t.textContent=fmt(v,1);t.style.fill=col}});
+    const t=el('text',{x:W-R+10,y:y(s.v[3])+5,'class':'lbl'},svg);t.textContent=s.n;t.style.fill=col;
+  });
+}
+const ro=new ResizeObserver(drawLC);ro.observe(svg);
+}
+</script>
+</body>
+</html>
