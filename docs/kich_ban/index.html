@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kịch bản nói LeJEPA</title>
+<meta name="claude:search" content="Kịch bản thuyết trình 15 phút về LeJEPA, viết bằng lời nói đời thường cho người nghe không có nền tảng. Mỗi slide là một thẻ nhắc gồm câu nói mẫu, ví dụ so sánh, cách đọc công thức thành lời và những từ nên tránh. Có thanh thời gian bấm được, chế độ chỉ hiện lời nói để tập, bảng từ khó và câu hỏi thường gặp. Giống thẻ nhắc lời (cue cards) hay teleprompter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a student rehearsing a talk, calm and practical
+   IDEA a deck of presenter cue cards, one per slide, read aloud
+   PICTURE the 15-minute talk drawn as a strip of slide segments, sized by seconds and clickable
+   COLOUR white ground, ink #1B2A41 (slides), orange #C4450C for what to say, blue #1D5A99 for analogies
+   TYPE Source Serif 4 for titles (like the Cambria slides), Be Vietnam Pro for text
+   LAYOUT title + core message, then the strip full width; cards with speech left, aids right; stacked under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1722);--ink:light-dark(#1b2a41,#e8eef5);--mute:light-dark(#55657a,#a4b3c4);--line:light-dark(#dfe5ec,#2a3a4f);--panel:light-dark(#f3f6fa,#16212f);--or:light-dark(#c4450c,#ff8a5b);--orsoft:light-dark(#fcefe8,#2b1d16);--bl:light-dark(#1d5a99,#7fb2ec);--blsoft:light-dark(#e9f1fa,#15263a);--gr:light-dark(#4a5a70,#8c9bb0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Cambria,Georgia,serif;letter-spacing:-.01em;line-height:1.15;margin:0}
+h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,30px);margin-bottom:12px}
+h3{font-size:22px}
+p{margin:0 0 10px}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.lead{font-size:18px;color:var(--mute);max-width:62ch;margin-top:12px}
+.core{margin:22px 0 0;padding:18px 20px;background:var(--orsoft);border-radius:14px;font-size:clamp(18px,2.2vw,21px);line-height:1.5;max-width:900px}
+.core b{color:var(--or)}
+.strip{margin-top:26px}
+.bar{display:flex;gap:3px;height:64px}
+.bar a{flex:var(--s) 1 0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;border-radius:6px;color:#fff;font-weight:600;font-size:13px;text-decoration:none;background:var(--c);transition:transform .15s}
+.bar a:hover,.bar a:focus-visible{transform:translateY(-3px);outline:none}
+.bar a:focus-visible{box-shadow:0 0 0 3px var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
+.tools{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tools .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px max(5vw,16px)}
+.tools nav{display:flex;gap:4px;overflow-x:auto;flex:1 1 300px;padding:2px}
+.tools nav a{flex:none;min-width:34px;height:34px;display:grid;place-items:center;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;border:1px solid var(--line)}
+.tools nav a:hover,.tools nav a:focus-visible{border-color:var(--or);color:var(--or);outline:none}
+.sw{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;min-height:44px}
+.sw input{width:20px;height:20px;accent-color:var(--or)}
+.part{margin:34px 0 10px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.part span{color:var(--mute);font-size:15px}
+.card{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;padding:22px 0;border-top:1px solid var(--line)}
+.head{grid-column:1/-1;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.num{font-family:"Source Serif 4",serif;font-size:15px;font-weight:700;color:#fff;background:var(--gr);border-radius:7px;padding:2px 9px}
+.time{margin-left:auto;font-size:14px;color:var(--mute);white-space:nowrap}
+.msg{grid-column:1/-1;font-weight:600;font-size:17px}
+.say{background:var(--panel);border-radius:14px;padding:16px 18px;position:relative}
+.say>small{display:block;min-height:30px;font-size:13px;font-weight:600;color:var(--or);margin-bottom:6px}
+.say p{font-size:18px;line-height:1.65}
+.say p:last-of-type{margin-bottom:0}
+.copy{position:absolute;top:10px;right:10px;font:inherit;font-size:13px;min-height:32px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.copy:hover,.copy:focus-visible{border-color:var(--or);outline:none}
+.aid{display:grid;gap:12px;align-content:start}
+.aid>div{border-radius:12px;padding:12px 14px;font-size:15.5px}
+.aid b{display:block;font-size:13px;margin-bottom:3px}
+.ex{background:var(--blsoft)}
+.ex b{color:var(--bl)}
+.fx{border:1px solid var(--line)}
+.fx b{color:var(--mute)}
+.av{border:1px dashed var(--line)}
+.av b{color:var(--mute)}
+.av ul{margin:0;padding-left:18px}
+.av li{margin:2px 0}
+s{color:var(--mute)}
+.big{font-family:"Source Serif 4",serif;font-size:26px;font-weight:700;color:var(--or);white-space:nowrap}
+body.rehearse .aid,body.rehearse .msg{display:none}
+body.rehearse .card{grid-template-columns:minmax(0,1fr)}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td:first-child{font-weight:600;white-space:nowrap}
+.scroll{overflow-x:auto}
+.qa details{border-top:1px solid var(--line);padding:6px 0}
+.qa summary{cursor:pointer;font-weight:600;padding:8px 0;min-height:44px;display:flex;align-items:center}
+.qa summary:focus-visible{outline:2px solid var(--or);outline-offset:2px;border-radius:6px}
+.qa details p{padding:0 0 8px 2px;max-width:75ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.tips li{margin:6px 0}
+.tag{font-size:13px;color:var(--mute)}
+@media(max-width:760px){.card,.two{grid-template-columns:minmax(0,1fr)}.bar{height:48px}.bar a{font-size:11px}.say p{font-size:17px}.copy{position:static;margin-top:10px}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:7px 5px}td:first-child{white-space:normal}}
+@media(prefers-reduced-motion:reduce){.bar a{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+  <h1>Kịch bản nói LeJEPA bằng lời đời thường</h1>
+  <p class="lead">Từng slide trong bài 15 phút, viết lại thành câu nói dễ nghe cho người chưa biết LeJEPA: nói gì, ví dụ so sánh nào, đọc công thức thành lời ra sao, và nên tránh từ nào.</p>
+  <p class="core">Thông điệp cần nhắc 3 lần (mở đầu, giữa bài, kết): LeJEPA bảo embedding tốt là một <b>đám mây điểm tròn đều</b>. Em thấy điều đó <b>có ích khi huấn luyện</b>, nhưng <b>ép tròn lúc sử dụng thì có hại</b>. Và thước đo độ tròn của họ có <b>một sai lệch nhỏ</b>, sửa được bằng một dòng code.</p>
+  <div class="strip" aria-label="Dòng thời gian 15 phút, mỗi đoạn là một slide">
+    <div class="bar" id="bar"></div>
+    <div class="ticks"><span>0:00</span><span>5:00</span><span>10:00 · bắt đầu thực nghiệm</span><span>15:00</span></div>
+    <div class="legend" id="legend"></div>
+  </div>
+</div></header>
+
+<div class="tools"><div class="wrap">
+  <nav id="nav" aria-label="Đi tới slide"></nav>
+  <label class="sw" for="reh"><input type="checkbox" id="reh"> Chỉ hiện lời nói (để tập)</label>
+</div></div>
+
+<main class="band" style="padding-top:8px"><div class="wrap" id="cards">
+
+<div class="part" data-part="0"><h2>Mở đầu</h2><span>Slide 1–4 · khoảng 3 phút</span></div>
+
+<section class="card" id="s1" data-sec="20" data-part="0">
+  <div class="head"><span class="num">1</span><h3>Isotropic Gaussian as a Training Signal, Not a Geometry</h3><span class="time">20 giây</span></div>
+  <p class="msg">Gợi tò mò: máy học xếp ảnh thành một đám mây điểm. Đám mây đó nên có hình gì?</p>
+  <div class="say"><small>Nói thế này</small>
+    <p>Em chào thầy và các bạn. Khi máy học nhìn ảnh mà không có ai dán nhãn, nó biến mỗi ảnh thành một điểm trong không gian. Ảnh giống nhau thì nằm gần nhau. Gom tất cả lại, ta được một đám mây điểm.</p>
+    <p>Câu hỏi hôm nay rất đơn giản: đám mây đó nên có hình dạng gì? Bài báo LeJEPA của nhóm Yann LeCun năm 2025 trả lời: một đám mây tròn đều. Em kiểm tra xem câu trả lời đó đúng tới đâu.</p>
+  </div>
+  <div class="aid">
+    <div class="ex"><b>Hình ảnh nên gợi</b>Chỉ vào hình đám mây chấm và cái chuông bên phải slide: "đây là hình tròn đều mà LeJEPA muốn".</div>
+    <div class="av"><b>Tránh nói</b><ul><li><s>isotropic Gaussian</s> → đám mây tròn đều, hình chuông</li><li><s>embedding</s> → điểm đại diện cho một ảnh</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="s2" data-sec="60" data-part="0">
+  <div class="head"><span class="num">2</span><h3>LeJEPA trong một công thức</h3><span class="time">1 phút</span></div>
+  <p class="msg">Hai luật: các bản của cùng một ảnh phải trùng nhau, và cả đám mây phải tròn đều.</p>
+  <div class="say"><small>Nói thế này</small>
+    <p>LeJEPA dạy máy bằng hai luật. Luật một: lấy một bức ảnh, tạo ra vài phiên bản, cắt một góc, đổi màu, lật ngang. Máy phải đặt các phiên bản này vào cùng một chỗ, vì chúng vẫn là cùng một thứ.</p>
+    <p>Nhưng nếu chỉ có luật một, máy sẽ "lười": đặt mọi ảnh vào đúng một điểm là xong, luật nào cũng thỏa. Người ta gọi đó là sụp đổ. Nên cần luật hai: cả đám mây phải trải ra tròn đều. Luật hai tên là SIGReg. Con số λ chỉ là núm vặn cân bằng hai luật.</p>
+  </div>
+  <div class="aid">
+    <div class="ex"><b>Ví dụ đời thường</b>Giống bảo học sinh "trả lời giống nhau cho cùng một câu hỏi". Nếu chỉ dặn vậy, cả lớp có thể ghi "không biết" cho mọi câu. Phải thêm luật "câu trả lời phải đa dạng".</div>
+    <div class="fx"><b>Đọc công thức thành lời</b>"Tổng mất mát bằng lỗi dự đoán, cộng thêm λ lần điểm phạt khi đám mây không tròn."</div>
+    <div class="av"><b>Tránh nói</b><ul><li><s>view tăng cường</s> → phiên bản đã cắt, đổi màu</li><li><s>collapse</s> → mọi ảnh dồn về một điểm</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="s3" data-sec="70" data-part="0">
+  <div class="head"><span class="num">3</span><h3>SIGReg kiểm tra từng lát chiếu một chiều</h3><span class="time">1 phút 10 giây</span></div>
+  <p class="msg">Không nhìn được đám mây 64 chiều, nên soi bóng của nó từ nhiều hướng.</p>
+  <div class="say"><small>Nói thế này</small>
+    <p>Đám mây này có tới 64 chiều, không ai nhìn trực tiếp được. Mẹo của LeJEPA là rọi đèn từ nhiều phía rồi nhìn cái bóng. Có một định lý nói: nếu bóng theo hướng nào cũng có dạng hình chuông chuẩn, thì đám mây gốc chắc chắn tròn đều.</p>
+    <p>Nên mỗi bước, máy rọi 512 hướng ngẫu nhiên. Với từng cái bóng, nó chấm điểm xem bóng giống hình chuông tới đâu. Các bạn nhớ giúp em một chi tiết: việc chấm điểm này chỉ dùng một nhóm nhỏ ảnh mỗi lần. Chi tiết nhỏ đó là câu chuyện thứ hai của bài.</p>
+  </div>
+  <div class="aid">
+    <div class="ex"><b>Ví dụ đời thường</b>Đoán hình một vật trong hộp kín bằng cách rọi đèn pin từ nhiều phía và nhìn bóng in trên tường.</div>
+    <div class="fx"><b>Đọc công thức thành lời</b>Không đọc công thức Epps–Pulley. Chỉ nói: "đây là cách chấm điểm một cái bóng giống hình chuông tới đâu".</div>
+    <div class="av"><b>Tránh nói</b><ul><li><s>Cramér–Wold</s> → "một định lý cổ điển"</li><li><s>hàm đặc trưng</s> → bỏ hẳn</li><li><s>minibatch</s> → nhóm nhỏ ảnh mỗi lần</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="s4" data-sec="30" data-part="0">
+  <div class="head"><span class="num">4</span><h3>Hai câu hỏi hôm nay</h3><span class="time">30 giây</span></div>
+  <p class="msg">Đặt hai câu hỏi rõ ràng để người nghe biết bài đi về đâu.</p>
+  <div class="say"><small>Nói thế này</small>
+    <p>Hôm nay em hỏi đúng hai câu. Câu một, gọi là H1: đám mây có thật sự cần tròn thì máy mới phân loại tốt không? Câu hai, H3: khi chỉ chấm trên một nhóm nhỏ ảnh, thước đo độ tròn có chính xác không?</p>
+    <p>Mỗi câu em làm hai việc: chứng minh trên giấy xem nên xảy ra điều gì, rồi chạy thí nghiệm xem có đúng vậy không.</p>
+  </div>
+  <div class="aid">
+    <div class="ex"><b>Mẹo</b>Hỏi thẳng khán giả: "Các bạn đoán xem, đám mây tròn hơn thì máy phân loại tốt hơn hay tệ hơn?" Để họ đoán, đáp án ở slide 14.</div>
+    <div class="av"><b>Tránh nói</b><ul><li><s>mệnh đề 1–2, 3–4</s> → "chứng minh trên giấy"</li></ul></div>
+  </div>
+</section>
+
+<div class="part" data-part="1"><h2>Câu hỏi 1: đám mây có cần tròn?</h2><span>Slide 5–7 · khoảng 3 phút 20 giây</span></div>
+
+<section class="card" id="s5" data-sec="20" data-part="1">
+  <div class="head"><span class="num">5</span><h3>H1: có cần đẳng hướng cho probe tuyến tính?</h3><span class="time">20 giây</span></div>
+  <p class="msg">Nêu lý lẽ của LeJEPA trước khi phản biện.</p>
+  <div class="say"><small>Nói thế này</small>
+    <p>Trước hết, máy được chấm điểm thế nào? Ta cho nó vài ảnh có nhãn, rồi nó kẻ một đường thẳng để chia các loại ảnh. Kẻ càng chuẩn thì điểm càng cao. LeJEPA lập luận: nếu đám mây bị méo, đường kẻ sẽ chông chênh, kém ổn định, nên đám mây phải tròn. Em kiểm tra lập luận này.</p>
+  </div>
+  <div class="aid">
+    <div class="av"><b>Tránh nói</b><ul><li><s>linear probe</s> → bài kiểm tra kẻ đường thẳng chia loại</li><li><s>bias, phương sai OLS</s> → "kém ổn định"</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="s6" data-sec="90" data-part="1">
+  <div class="head"><span class="num">6</span><h3>Mệnh đề 1: đổi tọa độ không đổi dự đoán</h3><span class="time">1 phút 30 giây</span></div>
+  <p class="msg">Kéo giãn đám mây thì đường kẻ cũng giãn theo. Kết quả không đổi.</p>
+  <div class="say"><small>Nói thế này</small>
+    <p>Phát hiện đầu tiên khá bất ngờ. Giả sử em kéo giãn đám mây cho tròn, việc này gọi là whitening. Đường kẻ chia loại cũng bị kéo giãn y như vậy, nên điểm nào nằm bên trái vẫn nằm bên trái. Dự đoán không đổi một chút nào.</p>
+    <p>Giống như đổi đơn vị từ xăng-ti-mét sang inch: con số thay đổi, nhưng không ai cao lên hay thấp đi. LeJEPA đã so con số trên thước, chứ không so chuyện ai cao hơn ai. Vậy độ tròn chỉ có thể quan trọng trong một trường hợp: khi bộ phân loại có thêm thói quen riêng. Đó là slide sau.</p>
+  </div>
+  <div class="aid">
+    <div class="ex"><b>Ví dụ đời thường</b>Đổi cm sang inch. Bạn A vẫn cao hơn bạn B, dù hai con số đều đổi.</div>
+    <div class="fx"><b>Đọc công thức thành lời</b>"Biến đổi dữ liệu bằng W, thì biến đổi ngược hệ số bằng W nghịch đảo. Hai cái triệt tiêu nhau, dự đoán y như cũ."</div>
+    <div class="av"><b>Tránh nói</b><ul><li><s>W khả nghịch, n ≥ K</s> → "đủ dữ liệu"</li><li><s>regularization</s> → thói quen giữ hệ số nhỏ</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="s7" data-sec="90" data-part="1">
+  <div class="head"><span class="num">7</span><h3>Mệnh đề 2: ridge ngầm chọn một prior</h3><span class="time">1 phút 30 giây</span></div>
+  <p class="msg">Bộ phân loại có "linh cảm" về chỗ thông tin nằm. Whitening làm linh cảm đó sai.</p>
+  <div class="say"><small>Nói thế này</small>
+    <p>Trong thực tế, khi chỉ có rất ít ảnh có nhãn, bộ phân loại phải dựa vào một linh cảm ban đầu: thông tin nằm ở hướng nào của đám mây. Em chứng minh được: hình dạng đám mây chính là linh cảm đó.</p>
+    <p>Hãy hình dung đám mây như bản đồ một thành phố. Hướng trải rộng là đại lộ, nơi chứa thông tin. Hướng hẹp là hẻm nhỏ, chủ yếu là nhiễu. Giữ đám mây như cũ, bộ phân loại ưu tiên đi đại lộ. Còn khi whitening, mọi hẻm rộng bằng đại lộ, người mới đến chỉ được chỉ đường một lần sẽ dễ lạc vào hẻm. Tròn đều chỉ tốt khi thông tin rải đều mọi hướng, và trong thực tế hiếm khi như vậy.</p>
+  </div>
+  <div class="aid">
+    <div class="ex"><b>Ví dụ đời thường</b>Bản đồ thành phố: đại lộ chở thông tin, hẻm chở nhiễu. Whitening = làm mọi con đường rộng như nhau.</div>
+    <div class="fx"><b>Đọc công thức thành lời</b>"W nhân W chuyển vị tỉ lệ với Ω" đọc là: "linh cảm của bộ phân loại phải khớp với nơi thông tin thật sự nằm".</div>
+    <div class="av"><b>Tránh nói</b><ul><li><s>prior</s> → linh cảm ban đầu</li><li><s>trung bình hậu nghiệm, Bayes</s> → bỏ, trừ khi thầy hỏi</li><li><s>ridge</s> → bộ phân loại có thói quen giữ hệ số nhỏ</li></ul></div>
+  </div>
+</section>
+
+<div class="part" data-part="2"><h2>Câu hỏi 2: thước đo có chính xác?</h2><span>Slide 8–11 · khoảng 3 phút 40 giây</span></div>
+
+<section class="card" id="s8" data-sec="15" data-part="2">
+  <div class="head"><span class="num">8</span><h3>H3: SIGReg trên minibatch tối ưu cái gì?</h3><span class="time">15 giây</span></div>
+  <p class="msg">Chuyển sang câu hỏi thứ hai.</p>
+  <div class="say"><small>Nói thế này</small>
+    <p>Giờ đến câu hỏi thứ hai. Nhớ chi tiết em dặn lúc nãy: thước đo độ tròn chỉ được chấm trên một nhóm nhỏ ảnh. Liệu với ít ảnh như vậy, thước đo có bị lệch không, và nếu lệch thì nó kéo đám mây đi đâu?</p>
+  </div>
+  <div class="aid">
+    <div class="av"><b>Tránh nói</b><ul><li><s>V-statistic, ước lượng chệch</s> → thước đo bị lệch</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="s9" data-sec="70" data-part="2">
+  <div class="head"><span class="num">9</span><h3>Nguồn gốc độ chệch: đường chéo của ma trận cặp</h3><span class="time">1 phút 10 giây</span></div>
+  <p class="msg">Thước đo so mọi cặp điểm, kể cả mỗi điểm với chính nó. Đó là chỗ "tự chấm bài".</p>
+  <div class="say"><small>Nói thế này</small>
+    <p>Để chấm độ tròn, thước đo so từng cặp điểm với nhau. Nhìn cái bảng ô vuông trên slide: mỗi ô là một cặp. Vấn đề nằm ở đường chéo, đó là những cặp một điểm tự so với chính nó.</p>
+    <p>Giống thi mà thí sinh được tự chấm bài mình: lúc nào cũng điểm tuyệt đối, không nói lên gì cả. Tệ hơn, phần tự chấm này làm thước đo nghĩ rằng đám mây co cụm lại một chút thì đẹp hơn. LeJEPA có nhắc tới sai lệch này nhưng bảo nó không đáng kể, và không tính xem nó kéo đám mây về đâu. Em tính.</p>
+  </div>
+  <div class="aid">
+    <div class="ex"><b>Ví dụ đời thường</b>Thí sinh tự chấm bài của mình. Số ô tự chấm là n trên tổng n² ô, nên nhóm càng nhỏ, phần tự chấm càng chiếm nhiều.</div>
+    <div class="fx"><b>Đọc công thức thành lời</b>"Điểm kỳ vọng bằng khoảng cách thật, cộng thêm một phần thưởng cho việc co cụm."</div>
+    <div class="av"><b>Tránh nói</b><ul><li><s>bình phương modulus hàm đặc trưng</s> → bỏ</li><li><s>B(P) ≥ 0</s> → phần thưởng cho co cụm</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="s10" data-sec="80" data-part="2">
+  <div class="head"><span class="num">10</span><h3>Mệnh đề 3: embedding bị co về 1 − 1/n</h3><span class="time">1 phút 20 giây</span></div>
+  <p class="msg">Sai lệch này làm đám mây co lại khoảng 1/n. Nhóm 16 ảnh thì co 6%.</p>
+  <div class="say"><small>Nói thế này</small>
+    <p>Em tính ra được đám mây bị co bao nhiêu. Hình dung một cái bát đặt trên mặt dốc. Đáy bát nằm đúng chỗ đám mây có kích thước chuẩn. Nhưng mặt dốc, tức phần tự chấm, đẩy viên bi lệch sang phía nhỏ hơn. Nhóm ảnh càng nhỏ thì dốc càng nghiêng.</p>
+    <p>Kết quả gọn đến bất ngờ: đám mây co lại đúng khoảng một phần n. Với nhóm 16 ảnh, kích thước còn 94%, tức mất khoảng 12% độ trải. Con số này không phụ thuộc mạng nơ-ron là gì.</p>
+  </div>
+  <div class="aid">
+    <div class="ex"><b>Ví dụ đời thường</b>Viên bi trong cái bát đặt nghiêng: không nằm ở đáy mà lệch về phía dốc xuống.</div>
+    <div class="fx"><b>Đọc công thức thành lời</b>"s sao xấp xỉ 1 trừ 1 trên n" đọc là: "đám mây co lại khoảng một phần n". Ví dụ n = 16 thì còn 0,94.</div>
+    <div class="av"><b>Tránh nói</b><ul><li><s>định lý hàm ẩn, khai triển O(n⁻²)</s> → "em tính gần đúng"</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="s11" data-sec="55" data-part="2">
+  <div class="head"><span class="num">11</span><h3>Mệnh đề 4: bỏ đường chéo là hết chệch</h3><span class="time">55 giây</span></div>
+  <p class="msg">Cách sửa: không cho tự chấm. Một dòng code, không tốn thêm gì.</p>
+  <div class="say"><small>Nói thế này</small>
+    <p>Cách sửa rất tự nhiên: không cho thí sinh tự chấm. Bỏ các ô đường chéo, chỉ so những cặp điểm khác nhau. Thước đo khi đó hết lệch, với mọi kích thước nhóm. Trong code, đó đúng là một dòng, như trên slide, và chạy nhanh y như cũ.</p>
+    <p>Ý tưởng này không mới, các nhà thống kê đã dùng từ năm 1948. Em chỉ áp nó vào đúng chỗ. Phần lý thuyết đến đây là hết, giờ em chuyển sang thí nghiệm.</p>
+  </div>
+  <div class="aid">
+    <div class="ex"><b>Ví dụ đời thường</b>Thi chấm chéo: bài của bạn do người khác chấm.</div>
+    <div class="av"><b>Tránh nói</b><ul><li><s>U-statistic</s> → bản sửa, bản không tự chấm (có thể nói tên một lần)</li><li><s>O(nM)</s> → "nhanh như cũ"</li></ul></div>
+  </div>
+</section>
+
+<div class="part" data-part="3"><h2>Thực nghiệm</h2><span>Slide 12–16 · khoảng 4 phút 30 giây</span></div>
+
+<section class="card" id="s12" data-sec="40" data-part="3">
+  <div class="head"><span class="num">12</span><h3>Thiết lập và các dự đoán cần kiểm</h3><span class="time">40 giây</span></div>
+  <p class="msg">Mỗi chứng minh cho một dự đoán. Kiểm bằng giả lập và bằng ảnh thật.</p>
+  <div class="say"><small>Nói thế này</small>
+    <p>Em kiểm ở hai nơi. Một là giả lập trên máy, nơi em biết trước đáp án đúng, để xem công thức có khớp từng con số không. Hai là ảnh thật: bộ CIFAR-10, sáu mươi nghìn ảnh nhỏ thuộc mười loại như máy bay, mèo, chó, ô tô.</p>
+    <p>Bảng này là danh sách các dự đoán từ phần lý thuyết. Em đi đúng thứ tự như phần lý thuyết: câu hỏi 1 trước, rồi câu hỏi 2.</p>
+  </div>
+  <div class="aid">
+    <div class="av"><b>Tránh nói</b><ul><li><s>ResNet-18 + projector 64 chiều</s> → "một mạng nhận diện ảnh cỡ nhỏ"</li><li><s>đặc trưng đóng băng</s> → "giữ nguyên mạng, chỉ chấm điểm"</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="s13" data-sec="50" data-part="3">
+  <div class="head"><span class="num">13</span><h3>H1, mô phỏng: thứ hạng phụ thuộc prior của nhãn</h3><span class="time">50 giây</span></div>
+  <p class="msg">Tròn hay méo thắng là tùy thông tin nằm ở đâu, đúng như dự đoán.</p>
+  <div class="say"><small>Nói thế này</small>
+    <p>Bắt đầu với câu hỏi một. Trong giả lập, em đặt thông tin lúc thì ở đại lộ, lúc thì ở hẻm nhỏ. Khi thông tin ở đại lộ, đám mây càng méo, sai số càng giảm, giảm tới 4,5 lần. Khi thông tin ở hẻm nhỏ thì ngược lại, và đó chính là trường hợp LeJEPA đã chọn để lập luận. Nên không có câu trả lời chung: phải xem thông tin thật nằm ở đâu.</p>
+  </div>
+  <div class="aid">
+    <div class="ex"><b>Nối lại ví dụ</b>Dùng lại bản đồ đại lộ và hẻm của slide 7, người nghe sẽ nhận ra ngay.</div>
+    <div class="av"><b>Tránh nói</b><ul><li><s>excess risk</s> → sai số</li><li><s>γ</s> → mức độ méo của đám mây</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="s14" data-sec="60" data-part="3">
+  <div class="head"><span class="num">14</span><h3>H1, CIFAR-10: whitening phá few-shot, không đổi full-label</h3><span class="time">1 phút</span></div>
+  <p class="msg">Đáp án cho câu đố ở slide 4: ép tròn làm kết quả 1 ảnh mỗi loại tụt từ 53% xuống 20%.</p>
+  <div class="say"><small>Nói thế này</small>
+    <p>Giờ là đáp án cho câu em hỏi lúc đầu. Trên ảnh thật, khi có đủ năm mươi nghìn nhãn, đường trên cùng phẳng lì: tròn hay méo đều 86%, đúng như chứng minh thứ nhất.</p>
+    <p>Nhưng khi mỗi loại chỉ có một ảnh mẫu, ép đám mây tròn làm độ chính xác tụt từ 53% xuống còn 20%. Lý do: 98% thông tin phân loại nằm ở 5% hướng trải rộng nhất, tức là ở đại lộ. Đám mây mà LeJEPA học ra thực ra rất méo, và chính cái méo đó có ích. Giờ sang câu hỏi hai.</p>
+  </div>
+  <div class="aid">
+    <div class="fx"><b>Con số cần nhớ</b><span class="big">53% → 20%</span> khi ép tròn, chỉ 1 ảnh mẫu mỗi loại.</div>
+    <div class="av"><b>Tránh nói</b><ul><li><s>1-shot, 10-shot</s> → 1 ảnh mẫu, 10 ảnh mẫu mỗi loại</li><li><s>thành phần chính</s> → hướng trải rộng nhất</li></ul></div>
+  </div>
+</section>
+
+<section class="card" id="s15" data-sec="50" data-part="3">
+  <div class="head"><span class="num">15</span><h3>H3, mô phỏng: V bám đúng 1 − 1/n, U giữ 1</h3><span class="time">50 giây</span></div>
+  <p class="msg">Công thức trên giấy khớp với giả lập gần như tuyệt đối.</p>
+  <div class="say"><small>Nói thế này</small>
+    <p>Câu hỏi hai: thước đo độ tròn có chính xác không? Trong giả lập, đường màu cam là thước đo gốc. Nó nằm đúng trên đường em dự đoán, sai lệch không quá sáu phần nghìn, ở mọi kích thước nhóm. Đường màu xanh là bản sửa: đám mây giữ nguyên kích thước chuẩn. Vậy phép tính trên giấy là đúng.</p>
+  </div>
+  <div class="aid">
+    <div class="fx"><b>Con số cần nhớ</b><span class="big">≤ 0,006</span> sai lệch giữa dự đoán và giả lập.</div>
+  </div>
+</section>
+
+<section class="card" id="s16" data-sec="70" data-part="3">
+  <div class="head"><span class="num">16</span><h3>H3, CIFAR-10: chệch có thật, nhưng phương sai lấn át</h3><span class="time">1 phút 10 giây</span></div>
+  <p class="msg">Sai lệch có thật trên ảnh thật, nhưng lợi ích khi sửa nhỏ. Nói thẳng điều đó.</p>
+  <div class="say"><small>Nói thế này</small>
+    <p>Trên ảnh thật, em thấy đúng dấu vân tay của sai lệch: nhóm ảnh lớn gấp đôi thì phần lệch giảm còn một nửa, từ 32 xuống 16, xuống 8, xuống 4. Bản sửa không bao giờ tệ hơn bản gốc, và tốt hơn 1,4 điểm khi nhóm rất nhỏ.</p>
+    <p>Nhưng em nói thật: lợi ích này nhỏ. Khi nhóm nhỏ, cả hai bản đều tụt khoảng 17 điểm. Vấn đề chính lúc đó là quá ít ảnh nên kết quả chập chờn, chứ không phải sai lệch. Bản sửa có ích nhất khi mỗi máy chỉ tính trên vài ảnh, ví dụ lúc huấn luyện trên nhiều máy cùng lúc.</p>
+  </div>
+  <div class="aid">
+    <div class="ex"><b>Ví dụ đời thường</b>Cân bị lệch 100 gam là lỗi thật, nhưng nếu tay người cân run cả ký thì cái run mới là chuyện lớn.</div>
+    <div class="av"><b>Tránh nói</b><ul><li><s>phương sai lấn át độ chệch</s> → "kết quả chập chờn mới là vấn đề chính"</li><li><s>shard, per-device</s> → huấn luyện trên nhiều máy</li></ul></div>
+  </div>
+</section>
+
+<div class="part" data-part="4"><h2>Kết luận</h2><span>Slide 17 · 30 giây</span></div>
+
+<section class="card" id="s17" data-sec="30" data-part="4">
+  <div class="head"><span class="num">17</span><h3>Kết luận</h3><span class="time">30 giây</span></div>
+  <p class="msg">Nhắc lại thông điệp lần ba, bằng hình ảnh giàn giáo.</p>
+  <div class="say"><small>Nói thế này</small>
+    <p>Tóm lại, đám mây tròn đều giống như giàn giáo khi xây nhà: rất cần để dựng nên ngôi nhà tốt, nhưng không ai sống trong giàn giáo. Dùng nó khi huấn luyện thì tốt, ép kết quả cuối cùng phải tròn thì hại. Còn thước đo độ tròn có một sai lệch nhỏ, sửa bằng một dòng.</p>
+    <p>Hai câu hỏi phụ có trong báo cáo: cách đo độ tròn của LeJEPA tốt hơn cách khác 2 tới 3 điểm, nhưng làm tròn đám mây sau khi huấn luyện xong gần như không giúp gì. Em cảm ơn thầy và các bạn đã lắng nghe.</p>
+  </div>
+  <div class="aid">
+    <div class="ex"><b>Ví dụ đời thường</b>Giàn giáo: cần khi xây, tháo đi khi ở.</div>
+    <div class="av"><b>Tránh nói</b><ul><li><s>training signal, not a geometry</s> → nói tiếng Việt: "tín hiệu để huấn luyện, không phải hình dạng đích"</li></ul></div>
+  </div>
+</section>
+
+</div></main>
+
+<section class="band" style="background:var(--panel)" id="tu-kho"><div class="wrap">
+  <h2>Từ khó và cách nói thay</h2>
+  <p class="tag">Nói tên chuyên môn tối đa một lần, rồi dùng cách nói đời thường.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Từ chuyên môn</th><th>Nói thay bằng</th></tr></thead>
+    <tbody id="gl"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="hoi-dap"><div class="wrap two">
+  <div class="qa">
+    <h2>Câu hỏi có thể gặp</h2>
+    <details><summary>Vậy LeJEPA sai à?</summary><p>Không ạ. Cách huấn luyện của LeJEPA cho kết quả tốt, em cũng thấy vậy. Em chỉ chỉ ra rằng lý do họ đưa ra, "đám mây phải tròn thì mới phân loại tốt", không đúng như họ nói. Cái tròn có ích trong lúc học, không phải ở kết quả cuối.</p></details>
+    <details><summary>Sao không dùng bản sửa luôn, nếu nó tốt hơn?</summary><p>Nên dùng, vì nó không tốn thêm gì và không bao giờ tệ hơn. Nhưng với nhóm ảnh lớn như cấu hình thường dùng, hai bản gần như bằng nhau, nên đừng kỳ vọng tăng điểm nhiều.</p></details>
+    <details><summary>Thí nghiệm nhỏ vậy có đủ tin không?</summary><p>Em dùng mạng nhỏ và bộ ảnh nhỏ vì giới hạn máy. Bù lại, mỗi kết quả đều được chứng minh trên giấy trước và kiểm bằng giả lập biết trước đáp án. Kết quả trên ảnh thật chạy 3 lần khác nhau và khá ổn định. Kiểm trên mô hình lớn là hướng tiếp theo.</p></details>
+    <details><summary>"Linh cảm" ở slide 7 cụ thể là gì?</summary><p>Khi có quá ít ảnh mẫu, bộ phân loại phải giả định trước hướng nào quan trọng. Em chứng minh được giả định đó do hình dạng đám mây quyết định. Ép tròn tức là ép bộ phân loại tin mọi hướng quan trọng như nhau.</p></details>
+    <details><summary>Tại sao lại co đúng 1/n?</summary><p>Vì trong n×n cặp có n cặp tự so. Tỉ lệ đó là 1/n, nên mức co cũng cỡ 1/n. Với trọng số mà LeJEPA chọn, hằng số đi kèm vừa đúng bằng 1.</p></details>
+  </div>
+  <div>
+    <h2>Mẹo khi nói</h2>
+    <ul class="tips">
+      <li>Hình trước, công thức sau. Chỉ vào hình rồi mới nói công thức nghĩa là gì.</li>
+      <li>Mỗi slide một câu chốt, nói ngay đầu slide.</li>
+      <li>Chỉ cần nhớ 3 con số: co khoảng <b>1/n</b>, sai lệch <b>≤ 0,006</b>, tụt <b>53% → 20%</b>.</li>
+      <li>Dùng lại cùng một ví dụ: bản đồ đại lộ ở slide 7 quay lại ở slide 13 và 14. Người nghe nhớ một hình ảnh tốt hơn ba hình ảnh.</li>
+      <li>Nói chậm ở slide 6, 7, 9 và 10. Đó là chỗ khó nhất, đáng dành thời gian.</li>
+      <li>Khi lỡ dùng từ khó, nói thêm "tức là..." ngay sau đó.</li>
+    </ul>
+  </div>
+</div></section>
+
+<script>
+{
+const parts=[
+  {n:"Mở đầu",c:"#4a5a70"},
+  {n:"Câu hỏi 1 (lý thuyết)",c:"#1d5a99"},
+  {n:"Câu hỏi 2 (lý thuyết)",c:"#c4450c"},
+  {n:"Thực nghiệm",c:"#2f7d5b"},
+  {n:"Kết luận",c:"#4a5a70"}
+];
+const cards=[...document.querySelectorAll('.card')];
+const bar=document.getElementById('bar');
+const nav=document.getElementById('nav');
+bar.innerHTML=cards.map(c=>{
+  const p=parts[+c.dataset.part];const n=c.querySelector('.num').textContent;const t=c.querySelector('h3').textContent;const tm=c.querySelector('.time').textContent;
+  return `<a href="#${c.id}" style="--s:${c.dataset.sec};--c:${p.c}" title="Slide ${n}: ${t} (${tm})" aria-label="Slide ${n}, ${tm}">${n}</a>`;
+}).join('');
+nav.innerHTML=cards.map(c=>`<a href="#${c.id}">${c.querySelector('.num').textContent}</a>`).join('');
+document.getElementById('legend').innerHTML=parts.slice(0,4).map(p=>`<span><i style="--c:${p.c}"></i>${p.n}</span>`).join('');
+const total=cards.reduce((a,c)=>a+ +c.dataset.sec,0);
+document.querySelector('.ticks').lastElementChild.textContent=Math.floor(total/60)+':'+String(total%60).padStart(2,'0');
+
+const gl=[
+  ["Embedding","điểm đại diện cho một ảnh"],
+  ["Isotropic Gaussian, N(0, I)","đám mây tròn đều, hình chuông theo mọi hướng"],
+  ["Collapse (sụp đổ)","mọi ảnh dồn về cùng một điểm"],
+  ["SIGReg","luật giữ đám mây tròn đều, hay thước đo độ tròn"],
+  ["Linear probe","bài kiểm tra: kẻ một đường thẳng chia các loại ảnh"],
+  ["Whitening","kéo giãn đám mây cho tròn"],
+  ["Ridge, regularization","bộ phân loại có thói quen giữ hệ số nhỏ"],
+  ["Prior","linh cảm ban đầu, trước khi thấy dữ liệu"],
+  ["Minibatch, n","nhóm nhỏ ảnh dùng mỗi lần chấm"],
+  ["V-statistic","thước đo gốc, có tính cả phần tự chấm"],
+  ["U-statistic","thước đo đã sửa, bỏ phần tự chấm"],
+  ["Độ chệch (bias)","sai lệch luôn nghiêng về một phía"],
+  ["Phương sai (variance)","độ chập chờn giữa các lần đo"],
+  ["Few-shot, 1-shot","chỉ có 1 hoặc vài ảnh mẫu mỗi loại"],
+  ["Thành phần chính","hướng mà đám mây trải rộng nhất"],
+  ["Training signal","tín hiệu dẫn đường lúc huấn luyện (giàn giáo)"]
+];
+document.getElementById('gl').innerHTML=gl.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+
+for(const s of document.querySelectorAll('.say')){
+  const b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Chép lời';
+  b.addEventListener('click',async()=>{
+    const txt=[...s.querySelectorAll('p')].map(p=>p.textContent.trim()).join('\n\n');
+    try{await navigator.clipboard.writeText(txt);b.textContent='Đã chép'}catch(e){b.textContent='Không chép được'}
+    setTimeout(()=>{b.textContent='Chép lời'},1600);
+  });
+  s.appendChild(b);
+}
+
+const reh=document.getElementById('reh');
+let saved=null;try{saved=localStorage.getItem('kb-rehearse')}catch(e){}
+if(saved==='1'){reh.checked=true;document.body.classList.add('rehearse')}
+reh.addEventListener('change',()=>{
+  document.body.classList.toggle('rehearse',reh.checked);
+  try{localStorage.setItem('kb-rehearse',reh.checked?'1':'0')}catch(e){}
+});
+}
+</script>
+</body>
+</html>

@@ -14,10 +14,12 @@ from collections import defaultdict
 import matplotlib
 
 matplotlib.use("Agg")
+import matplotlib.patheffects as pe  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib import font_manager  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, Rectangle  # noqa: E402
+from matplotlib.text import Text  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "results", "synthetic")
@@ -41,7 +43,18 @@ plt.rcParams.update({
 })
 
 
+def thicken(t, width):
+    """Computer Modern strokes are thin on a projector: outline each glyph in its own colour."""
+    t.set_path_effects([pe.withStroke(linewidth=width, foreground=t.get_color())])
+
+
 def save(fig, name):
+    for t in fig.findobj(Text):
+        s = t.get_text().strip()
+        if s.startswith("$") and s.endswith("$") and s.count("$") == 2:
+            thicken(t, 0.9)          # pure symbol: full weight
+        elif "$" in s:
+            thicken(t, 0.35)         # words + symbol: light, so Vietnamese diacritics stay crisp
     fig.savefig(os.path.join(OUT, name), bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print("wrote", name)
@@ -72,7 +85,7 @@ FORMULAS = {
 def formulas():
     for name, tex in FORMULAS.items():
         fig = plt.figure(figsize=(0.1, 0.1))
-        fig.text(0, 0, tex, fontsize=40, color=INK)
+        thicken(fig.text(0, 0, tex, fontsize=40, color=INK), 1.6)
         fig.savefig(os.path.join(OUT, name + ".png"), bbox_inches="tight", pad_inches=0.15,
                     transparent=True, dpi=200)
         plt.close(fig)

@@ -327,54 +327,16 @@ text(s, bullets([
 const hdr = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.text1 } } });
 s.addTable([
   [hdr("Mệnh đề"), hdr("Dự đoán"), hdr("Kiểm bằng")],
-  ["3", "V co embedding về 1 − 1/n; U giữ 1", "Mô phỏng"],
-  ["3", "Số hạng SIGReg (V) tỉ lệ 1/n", "CIFAR-10"],
   ["1", "Đủ nhãn: đổi phổ không đổi accuracy", "CIFAR-10"],
   ["2", "Ít nhãn: whitening có hại nếu nhãn ở hướng phương sai lớn", "Mô phỏng + CIFAR-10"],
+  ["3", "V co embedding về 1 − 1/n; U giữ 1", "Mô phỏng"],
+  ["3", "Số hạng SIGReg (V) tỉ lệ 1/n", "CIFAR-10"],
 ], { x: 5.2, y: 1.35, w: 7.5, colW: [1.35, 4.15, 2.0], fontSize: 18, color: C.text1,
   border: { type: "solid", pt: 0.75, color: HEX.accent4 }, valign: "middle", margin: 0.08,
-  rowH: [0.55, 0.95, 0.95, 0.95, 1.2], fill: { color: C.background1 }, align: "left" });
-s.addNotes("~40 giây. Thiết lập ngắn gọn. Bảng: bốn dự đoán từ bốn mệnh đề và chỗ kiểm. Thứ tự trình bày: H3 trước rồi H1.");
+  rowH: [0.55, 0.95, 1.2, 0.95, 0.95], fill: { color: C.background1 }, align: "left" });
+s.addNotes("~40 giây. Thiết lập ngắn gọn. Bảng: bốn dự đoán từ bốn mệnh đề và chỗ kiểm. Thứ tự trình bày giống phần lý thuyết: H1 trước rồi H3.");
 
-// ================================================================ 13. H3 synthetic
-s = add("CONTENT", "Thực nghiệm");
-s.addText("H3 · Mô phỏng: V bám đúng 1 − 1/n, U giữ 1", { placeholder: "title" });
-fit(s, "h3_sim.png", 0.6, 1.35, 7.6, 5.4, { align: "l", alt: "Độ lệch chuẩn embedding theo n: V theo 1-1/n, U giữ ở 1" });
-plate(s, 8.5, 1.35, 4.2, 5.4);
-stat(s, "≤ 0.006", "sai lệch giữa V và 1 − 1/n, ở mọi n từ 4 đến 256", 8.8, 1.6, 3.7, C.accent1, 48);
-stat(s, "1.000 ± 0.005", "U-statistic: không co", 8.8, 3.6, 3.7, C.accent2, 36);
-text(s, "Encoder tuyến tính, dữ liệu Gauss, chỉ SIGReg (λ = 1), 2000 bước, 2 seed.", 8.8, 5.6, 3.7, 0.9,
-  { fontSize: 15, color: C.text2 });
-s.addNotes("~50 giây. Mô phỏng sạch: chỉ SIGReg, encoder tuyến tính. Đường V nằm đúng trên đường dự đoán 1 - 1/n, sai lệch không quá 0.006. U giữ ở 1. Mệnh đề 3 và 4 được xác nhận định lượng.");
-
-// ================================================================ 14. H3 CIFAR
-s = add("CONTENT", "Thực nghiệm");
-s.addText("H3 · CIFAR-10: chệch có thật, nhưng phương sai lấn át", { placeholder: "title" });
-const nLab = ["8", "16", "32", "64", "256"];
-s.addChart(pres.charts.BAR, [
-  { name: "V-statistic", labels: nLab, values: [66.2, 71.3, 75.4, 77.8, 83.1] },
-  { name: "U-statistic", labels: nLab, values: [67.6, 72.1, 75.4, 78.7, 83.3] },
-], {
-  x: 1.05, y: 1.35, w: 7.05, h: 4.95, barDir: "col", barGapWidthPct: 60,
-  chartColors: [HEX.accent1, HEX.accent2], showLegend: true, legendPos: "t", legendFontSize: 16,
-  legendFontFace: "+mn-lt", legendColor: HEX.dk1,
-  valAxisMinVal: 60, valAxisMaxVal: 86, valAxisMajorUnit: 5, valAxisLabelFontSize: 14,
-  catAxisLabelFontSize: 16, catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt",
-  catAxisLabelColor: HEX.dk2, valAxisLabelColor: HEX.dk2,
-  valGridLine: { color: "D5DCE5", size: 0.75 }, catGridLine: { style: "none" },
-  showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 12, dataLabelFontFace: "+mn-lt",
-  dataLabelColor: HEX.dk1, dataLabelFormatCode: "0.0", objectName: "chart H3 accuracy",
-});
-axisLabels(s, "Kích thước chunk n để tính SIGReg", "Accuracy linear probe (%)", 1.05, 1.35, 7.05, 4.95);
-plate(s, 8.4, 1.35, 4.3, 5.4);
-text(s, [NL("32.1 → 16.6 → 8.35 → 4.08", { bold: true, fontSize: 24, color: C.accent1 }),
-  R("số hạng SIGReg (V), n = 8 → 64: giảm một nửa khi n gấp đôi (≈ 260/n)", { fontSize: 16, color: C.text2 })],
-8.65, 1.6, 3.85, 1.4);
-stat(s, "+1.4 điểm", "U hơn V ở n = 8; +0.9 ± 0.4 ở n = 16 (3 seed); bằng nhau ở n = 256", 8.65, 3.0, 3.85, C.accent2, 34);
-stat(s, "−17 điểm", "từ n = 256 xuống 8, cho cả V và U", 8.65, 4.85, 3.85, C.text1, 34);
-s.addNotes("~1 phút 10. Trên CIFAR-10 chỉ đổi kích thước mẫu n để tính SIGReg, batch tối ưu vẫn 256. Số hạng SIGReg của V giảm một nửa mỗi khi n gấp đôi: đúng bias B/n. U không bao giờ tệ hơn, hơn 1.4 điểm ở n = 8. Nói thẳng: lợi ích nhỏ. Accuracy giảm 17 điểm khi n nhỏ cho cả hai, nên ở n nhỏ phương sai mới là vấn đề chính. U có ích khi tính SIGReg theo từng thiết bị với shard nhỏ.");
-
-// ================================================================ 15. H1 synthetic
+// ================================================================ 13. H1 synthetic
 s = add("CONTENT", "Thực nghiệm");
 s.addText("H1 · Mô phỏng: thứ hạng phụ thuộc prior của nhãn", { placeholder: "title" });
 const r15 = fit(s, "h1_sim.png", 0.6, 1.35, 8.4, 4.4, { align: "l", alt: "Excess risk của ridge theo mức bất đẳng hướng, khi nhãn ở hướng phương sai lớn và nhỏ" });
@@ -383,9 +345,9 @@ text(s, "Ridge trên các bản co giãn của cùng đặc trưng (K = 64, n = 
 plate(s, 9.25, 1.35, 3.45, 5.4);
 stat(s, "4.5×", "rủi ro giảm (0.64 → 0.14) khi nhãn ở hướng phương sai lớn", 9.5, 1.6, 3.0, C.accent2, 48);
 stat(s, "0.65 → 1.00", "rủi ro tăng khi nhãn ở hướng phương sai nhỏ: trường hợp của LeJEPA", 9.5, 3.85, 3.0, C.accent1, 32);
-s.addNotes("~50 giây. Mô phỏng Mệnh đề 2: cùng một bộ đặc trưng, co giãn phổ theo gamma. Khi nhãn ở hướng phương sai lớn, càng bất đẳng hướng rủi ro càng thấp, giảm 4.5 lần. Khi nhãn ở hướng nhỏ thì ngược lại. Thứ hạng đi theo prior của bài toán, đúng dự đoán.");
+s.addNotes("~50 giây. Bắt đầu với H1. Mô phỏng Mệnh đề 2: cùng một bộ đặc trưng, co giãn phổ theo gamma. Khi nhãn ở hướng phương sai lớn, càng bất đẳng hướng rủi ro càng thấp, giảm 4.5 lần. Khi nhãn ở hướng nhỏ thì ngược lại. Thứ hạng đi theo prior của bài toán, đúng dự đoán.");
 
-// ================================================================ 16. H1 CIFAR
+// ================================================================ 14. H1 CIFAR
 s = add("CONTENT", "Thực nghiệm");
 s.addText("H1 · CIFAR-10: whitening phá few-shot, không đổi full-label", { placeholder: "title" });
 const gLab = ["γ = 0 (whitening)", "0.5", "1 (gốc)", "2"];
@@ -415,7 +377,45 @@ plate(s, 8.5, 1.35, 4.2, 5.4);
 stat(s, "86.1–86.2", "đủ nhãn: γ không ảnh hưởng (Mệnh đề 1)", 8.75, 1.55, 3.75, C.text1, 34);
 stat(s, "52.7 → 20.2", "1-shot khi whitening (Mệnh đề 2)", 8.75, 3.1, 3.75, C.accent1, 34);
 stat(s, "98%", "tán xạ giữa lớp nằm trong 5% thành phần chính đầu (26/512)", 8.75, 4.65, 3.75, C.accent2, 34);
-s.addNotes("~1 phút. Áp phép đổi phổ lên đặc trưng thật đã huấn luyện. Đủ nhãn: đường trên cùng phẳng, đúng Mệnh đề 1. Ít nhãn: whitening làm 1-shot rơi từ 53 xuống 20 phần trăm. Lý do: 98% thông tin phân lớp nằm ở 5% hướng phương sai lớn nhất, tức là trường hợp có lợi của Mệnh đề 2. Đặc trưng SIGReg thực tế rất bất đẳng hướng, và điều đó có ích.");
+s.addNotes("~1 phút. Áp phép đổi phổ lên đặc trưng thật đã huấn luyện. Đủ nhãn: đường trên cùng phẳng, đúng Mệnh đề 1. Ít nhãn: whitening làm 1-shot rơi từ 53 xuống 20 phần trăm. Lý do: 98% thông tin phân lớp nằm ở 5% hướng phương sai lớn nhất, tức là trường hợp có lợi của Mệnh đề 2. Đặc trưng SIGReg thực tế rất bất đẳng hướng, và điều đó có ích. Chuyển sang H3.");
+
+// ================================================================ 15. H3 synthetic
+s = add("CONTENT", "Thực nghiệm");
+s.addText("H3 · Mô phỏng: V bám đúng 1 − 1/n, U giữ 1", { placeholder: "title" });
+fit(s, "h3_sim.png", 0.6, 1.35, 7.6, 5.4, { align: "l", alt: "Độ lệch chuẩn embedding theo n: V theo 1-1/n, U giữ ở 1" });
+plate(s, 8.5, 1.35, 4.2, 5.4);
+stat(s, "≤ 0.006", "sai lệch giữa V và 1 − 1/n, ở mọi n từ 4 đến 256", 8.8, 1.6, 3.7, C.accent1, 48);
+stat(s, "1.000 ± 0.005", "U-statistic: không co", 8.8, 3.6, 3.7, C.accent2, 36);
+text(s, "Encoder tuyến tính, dữ liệu Gauss, chỉ SIGReg (λ = 1), 2000 bước, 2 seed.", 8.8, 5.6, 3.7, 0.9,
+  { fontSize: 15, color: C.text2 });
+s.addNotes("~50 giây. Sang H3. Mô phỏng sạch: chỉ SIGReg, encoder tuyến tính. Đường V nằm đúng trên đường dự đoán 1 - 1/n, sai lệch không quá 0.006. U giữ ở 1. Mệnh đề 3 và 4 được xác nhận định lượng.");
+
+// ================================================================ 16. H3 CIFAR
+s = add("CONTENT", "Thực nghiệm");
+s.addText("H3 · CIFAR-10: chệch có thật, nhưng phương sai lấn át", { placeholder: "title" });
+const nLab = ["8", "16", "32", "64", "256"];
+s.addChart(pres.charts.BAR, [
+  { name: "V-statistic", labels: nLab, values: [66.2, 71.3, 75.4, 77.8, 83.1] },
+  { name: "U-statistic", labels: nLab, values: [67.6, 72.1, 75.4, 78.7, 83.3] },
+], {
+  x: 1.05, y: 1.35, w: 7.05, h: 4.95, barDir: "col", barGapWidthPct: 60,
+  chartColors: [HEX.accent1, HEX.accent2], showLegend: true, legendPos: "t", legendFontSize: 16,
+  legendFontFace: "+mn-lt", legendColor: HEX.dk1,
+  valAxisMinVal: 60, valAxisMaxVal: 86, valAxisMajorUnit: 5, valAxisLabelFontSize: 14,
+  catAxisLabelFontSize: 16, catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt",
+  catAxisLabelColor: HEX.dk2, valAxisLabelColor: HEX.dk2,
+  valGridLine: { color: "D5DCE5", size: 0.75 }, catGridLine: { style: "none" },
+  showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 12, dataLabelFontFace: "+mn-lt",
+  dataLabelColor: HEX.dk1, dataLabelFormatCode: "0.0", objectName: "chart H3 accuracy",
+});
+axisLabels(s, "Kích thước chunk n để tính SIGReg", "Accuracy linear probe (%)", 1.05, 1.35, 7.05, 4.95);
+plate(s, 8.4, 1.35, 4.3, 5.4);
+text(s, [NL("32.1 → 16.6 → 8.35 → 4.08", { bold: true, fontSize: 24, color: C.accent1 }),
+  R("số hạng SIGReg (V), n = 8 → 64: giảm một nửa khi n gấp đôi (≈ 260/n)", { fontSize: 16, color: C.text2 })],
+8.65, 1.6, 3.85, 1.4);
+stat(s, "+1.4 điểm", "U hơn V ở n = 8; +0.9 ± 0.4 ở n = 16 (3 seed); bằng nhau ở n = 256", 8.65, 3.0, 3.85, C.accent2, 34);
+stat(s, "−17 điểm", "từ n = 256 xuống 8, cho cả V và U", 8.65, 4.85, 3.85, C.text1, 34);
+s.addNotes("~1 phút 10. Trên CIFAR-10 chỉ đổi kích thước mẫu n để tính SIGReg, batch tối ưu vẫn 256. Số hạng SIGReg của V giảm một nửa mỗi khi n gấp đôi: đúng bias B/n. U không bao giờ tệ hơn, hơn 1.4 điểm ở n = 8. Nói thẳng: lợi ích nhỏ. Accuracy giảm 17 điểm khi n nhỏ cho cả hai, nên ở n nhỏ phương sai mới là vấn đề chính. U có ích khi tính SIGReg theo từng thiết bị với shard nhỏ.");
 
 // ================================================================ 17. Conclusion
 pres.addSection({ title: "Kết luận" });
