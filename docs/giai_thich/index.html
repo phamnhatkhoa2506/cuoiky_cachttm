@@ -66,6 +66,15 @@ svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-size:13px;fill:v
 .box.pink{border-color:rgba(255,92,138,.55)}
 .box p:last-child{margin:0}
 .tag{color:var(--pink);font-weight:600}
+details.more{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:4px 0 18px}
+details.more>summary{cursor:pointer;padding:10px 16px;color:var(--sky);font-weight:600;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▸ ";display:inline-block;width:1.1em}
+details.more[open]>summary::before{content:"▾ "}
+details.more>summary:focus-visible{outline:2px solid var(--sky);outline-offset:2px;border-radius:12px}
+details.more .in{padding:0 16px 14px;border-top:1px solid var(--line)}
+details.more ol{margin-top:12px}
+details.more li{margin:10px 0}
 .cap{font-size:14px;color:var(--mute);margin-top:8px}
 table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 18px}
 th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
@@ -278,6 +287,40 @@ footer{color:var(--mute);font-size:14px}
       $$\lVert y-ZW\beta'\rVert^2+\lambda\lVert\beta'\rVert^2=\underbrace{\lVert y-Z\beta\rVert^2}_{\text{không đổi (MĐ 1)}}+\underbrace{\lambda\,\beta^\top(WW^\top)^{-1}\beta}_{\text{phụ thuộc }W}$$
       <h3>Bước 2: đọc theo kiểu Bayes</h3>
       <p>Với likelihood \(\mathcal N(Z\beta,\sigma^2I)\) và prior \(\mathcal N(0,P)\), lấy \(-2\sigma^2\log(\text{hậu nghiệm})\) và bỏ hằng số, ta được \(\lVert y-Z\beta\rVert^2+\sigma^2\beta^\top P^{-1}\beta\). So với Bước 1: \(P=\tfrac{\sigma^2}{\lambda}WW^\top\). Ridge là ước lượng MAP. Hậu nghiệm là Gauss, nên MAP trùng với trung bình hậu nghiệm. <span class="tag">Nguồn:</span> cách nhìn ridge như MAP là kết quả kinh điển (Hoerl & Kennard 1970; Bishop 2006, §3.3).</p>
+      <details class="more">
+        <summary>Xem chi tiết từng bước của Bước 2</summary>
+        <div class="in">
+          <ol>
+            <li><b>Bayes cho \(\beta\).</b> Ta coi trọng số probe \(\beta\) là đại lượng ngẫu nhiên. Sau khi thấy nhãn \(y\):
+              $$p(\beta\mid y)=\frac{p(y\mid\beta)\,p(\beta)}{p(y)}\;\propto\;p(y\mid\beta)\,p(\beta).$$
+              \(p(y)\) không chứa \(\beta\), nên khi tìm \(\beta\) tốt nhất ta bỏ nó đi.</li>
+            <li><b>Likelihood.</b> Mô hình \(y=Z\beta+\varepsilon\), \(\varepsilon\sim\mathcal N(0,\sigma^2I)\), nghĩa là \(y\mid\beta\sim\mathcal N(Z\beta,\sigma^2I)\):
+              $$p(y\mid\beta)\propto\exp\!\Big(-\tfrac{1}{2\sigma^2}\lVert y-Z\beta\rVert^2\Big).$$
+              Nhiễu càng nhỏ thì \(\beta\) khớp dữ liệu càng tốt sẽ được ưu tiên càng mạnh.</li>
+            <li><b>Prior.</b> Trước khi thấy nhãn, ta tin \(\beta\sim\mathcal N(0,P)\):
+              $$p(\beta)\propto\exp\!\Big(-\tfrac12\,\beta^\top P^{-1}\beta\Big).$$
+              \(P\) là ma trận hiệp phương sai của prior. Theo hướng nào \(P\) lớn thì ta cho phép \(\beta\) lớn theo hướng đó, và ngược lại.</li>
+            <li><b>Lấy log rồi nhân với \(-2\sigma^2\).</b>
+              $$\log p(\beta\mid y)=-\tfrac{1}{2\sigma^2}\lVert y-Z\beta\rVert^2-\tfrac12\beta^\top P^{-1}\beta+\text{hằng số}$$
+              $$-2\sigma^2\log p(\beta\mid y)=\lVert y-Z\beta\rVert^2+\sigma^2\,\beta^\top P^{-1}\beta+\text{hằng số}.$$
+              Hàm \(\log\) đồng biến, và \(-2\sigma^2<0\) đổi “lớn nhất” thành “nhỏ nhất”. Vì vậy: <i>hậu nghiệm lớn nhất \(\Leftrightarrow\) biểu thức trên nhỏ nhất</i>. \(\beta\) làm hậu nghiệm lớn nhất gọi là ước lượng MAP (maximum a posteriori).</li>
+            <li><b>Khớp với ridge của Bước 1.</b> Hai hàm mục tiêu
+              $$\underbrace{\lVert y-Z\beta\rVert^2+\lambda\,\beta^\top(WW^\top)^{-1}\beta}_{\text{ridge trên }Z'}\quad\text{và}\quad\underbrace{\lVert y-Z\beta\rVert^2+\sigma^2\beta^\top P^{-1}\beta}_{\text{MAP}}$$
+              trùng nhau khi \(\sigma^2P^{-1}=\lambda(WW^\top)^{-1}\), tức là
+              $$P=\tfrac{\sigma^2}{\lambda}\,WW^\top.$$
+              Vậy chạy ridge trên \(Z'=ZW\) chính là tìm MAP dưới prior \(\beta\sim\mathcal N\big(0,\tfrac{\sigma^2}{\lambda}WW^\top\big)\). Chọn hệ tọa độ \(W\) là chọn prior, dù ta không hề nói ra.</li>
+            <li><b>Vì sao MAP trùng với trung bình hậu nghiệm.</b> Số mũ ở bước 4 là hàm bậc hai của \(\beta\), nên hậu nghiệm là một phân phối Gauss \(\mathcal N(\mu,\Sigma)\) với
+              $$\Sigma=\Big(\tfrac{1}{\sigma^2}Z^\top Z+P^{-1}\Big)^{-1},\qquad \mu=\big(Z^\top Z+\sigma^2P^{-1}\big)^{-1}Z^\top y=\big(Z^\top Z+\lambda(WW^\top)^{-1}\big)^{-1}Z^\top y.$$
+              Phân phối Gauss đối xứng, có một đỉnh duy nhất, và đỉnh đó nằm đúng ở trung bình. Nên MAP \(=\mu\) = nghiệm ridge. Chi tiết này quan trọng cho Bước 3: với loss bình phương, ước lượng tốt nhất là <i>trung bình</i> hậu nghiệm, không phải đỉnh. Với Gauss thì hai cái là một.</li>
+            <li><b>Ví dụ trong hệ trục chính</b> (phương sai \(\lambda_1\ge\dots\ge\lambda_K\) của embedding).
+              <ul>
+                <li>Giữ tọa độ gốc (\(W=I\)): \(P\propto I\). Mọi hệ số \(\beta_k\) có cùng độ lớn kỳ vọng, nên hướng \(k\) đóng góp vào nhãn \(\propto\lambda_k\beta_k^2\propto\lambda_k\). Hướng phương sai lớn mang nhiều tín hiệu.</li>
+                <li>Whitening (\(W=U\Lambda^{-1/2}\)): \(P\propto U\Lambda^{-1}U^\top\). Khi đó \(\beta_k^2\propto 1/\lambda_k\), nên đóng góp \(\propto\lambda_k\cdot\tfrac1{\lambda_k}=1\). Mọi hướng, kể cả hướng nhiễu nhỏ, được coi là quan trọng như nhau.</li>
+              </ul>
+              Khi chỉ có 1–10 nhãn mỗi lớp, dữ liệu quá ít để sửa một prior sai. Vì vậy whitening làm 1-shot tụt từ 53 xuống 20 (H1).</li>
+          </ol>
+        </div>
+      </details>
       <h3>Bước 3: khi nào là tối ưu</h3>
       <p>Với loss bình phương, ước lượng Bayes <i>duy nhất</i> là trung bình hậu nghiệm dưới prior thật (Lehmann & Casella 1998). Ridge đạt được nó khi và chỉ khi \(\tfrac{\sigma^2}{\lambda}WW^\top=\tau^2\Omega\). \(\lambda\) chỉnh được tỉ lệ, nên điều kiện thật sự chỉ là \(WW^\top\propto\Omega\). Kết luận đúng cho mọi loss bậc hai, kể cả sai số dự đoán.</p>
       <h3>Diễn giải: nhãn nằm trên hướng nào?</h3>
