@@ -410,12 +410,12 @@ s.addChart(pres.charts.BAR, [
 });
 axisLabels(s, "Kích thước chunk n để tính SIGReg", "Accuracy linear probe (%)", 1.05, 1.35, 7.05, 4.95);
 plate(s, 8.4, 1.35, 4.3, 5.4);
-text(s, [NL("32.1 → 16.6 → 8.35 → 4.08", { bold: true, fontSize: 24, color: C.accent1 }),
+text(s, [NL("32.1 → 16.6 → 8.35 → 4.08", { bold: true, fontSize: 20, color: C.accent1 }),
   R("số hạng SIGReg (V), n = 8 → 64: giảm một nửa khi n gấp đôi (≈ 260/n)", { fontSize: 16, color: C.text2 })],
 8.65, 1.6, 3.85, 1.4);
 stat(s, "+1.4 điểm", "U hơn V ở n = 8; +0.9 ± 0.4 ở n = 16 (3 seed); bằng nhau ở n = 256", 8.65, 3.0, 3.85, C.accent2, 34);
-stat(s, "−17 điểm", "từ n = 256 xuống 8, cho cả V và U", 8.65, 4.85, 3.85, C.text1, 34);
-s.addNotes("~1 phút 10. Trên CIFAR-10 chỉ đổi kích thước mẫu n để tính SIGReg, batch tối ưu vẫn 256. Số hạng SIGReg của V giảm một nửa mỗi khi n gấp đôi: đúng bias B/n. U không bao giờ tệ hơn, hơn 1.4 điểm ở n = 8. Nói thẳng: lợi ích nhỏ. Accuracy giảm 17 điểm khi n nhỏ cho cả hai, nên ở n nhỏ phương sai mới là vấn đề chính. U có ích khi tính SIGReg theo từng thiết bị với shard nhỏ.");
+stat(s, "−16.9 / −15.7", "điểm mất đi của V / U khi n giảm từ 256 xuống 8", 8.65, 4.85, 3.85, C.text1, 30);
+s.addNotes("~1 phút 10. Trên CIFAR-10 chỉ đổi kích thước mẫu n để tính SIGReg, batch tối ưu vẫn 256. Số hạng SIGReg của V giảm một nửa mỗi khi n gấp đôi: đúng bias B/n. U không bao giờ tệ hơn, hơn 1.4 điểm ở n = 8. Nói thẳng: lợi ích nhỏ. Accuracy giảm khoảng 16–17 điểm khi n nhỏ cho cả hai (V mất 16.9, U mất 15.7), nên ở n nhỏ phương sai mới là vấn đề chính. U có ích khi tính SIGReg theo từng thiết bị với shard nhỏ.");
 
 // ================================================================ 17. Conclusion
 pres.addSection({ title: "Kết luận" });
