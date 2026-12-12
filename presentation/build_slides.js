@@ -395,7 +395,7 @@ s = add("CONTENT", "Thực nghiệm");
 s.addText("H3 · CIFAR-10: chệch có thật, nhưng phương sai lấn át", { placeholder: "title" });
 const nLab = ["8", "16", "32", "64", "256"];
 s.addChart(pres.charts.BAR, [
-  { name: "V-statistic", labels: nLab, values: [66.2, 71.3, 75.4, 77.8, 83.1] },
+  { name: "V-statistic", labels: nLab, values: [66.2, 71.2, 75.4, 77.8, 83.1] },
   { name: "U-statistic", labels: nLab, values: [67.6, 72.1, 75.4, 78.7, 83.3] },
 ], {
   x: 1.05, y: 1.35, w: 7.05, h: 4.95, barDir: "col", barGapWidthPct: 60,
@@ -413,9 +413,11 @@ plate(s, 8.4, 1.35, 4.3, 5.4);
 text(s, [NL("32.1 → 16.6 → 8.35 → 4.08", { bold: true, fontSize: 20, color: C.accent1 }),
   R("số hạng SIGReg (V), n = 8 → 64: giảm một nửa khi n gấp đôi (≈ 260/n)", { fontSize: 16, color: C.text2 })],
 8.65, 1.6, 3.85, 1.4);
-stat(s, "+1.4 điểm", "U hơn V ở n = 8; +0.9 ± 0.4 ở n = 16 (3 seed); bằng nhau ở n = 256", 8.65, 3.0, 3.85, C.accent2, 34);
+//   keeps "cả 3 seed", "p = 0.13" and "n = 256" on one line each
+stat(s, "+1.4 điểm", "U hơn V ở n = 8; +0.9 ở n = 16 (cả 3 seed, p = 0.13); bằng nhau ở n = 256",
+  8.65, 3.0, 3.85, C.accent2, 34);
 stat(s, "−16.9 / −15.7", "điểm mất đi của V / U khi n giảm từ 256 xuống 8", 8.65, 4.85, 3.85, C.text1, 30);
-s.addNotes("~1 phút 10. Trên CIFAR-10 chỉ đổi kích thước mẫu n để tính SIGReg, batch tối ưu vẫn 256. Số hạng SIGReg của V giảm một nửa mỗi khi n gấp đôi: đúng bias B/n. U không bao giờ tệ hơn, hơn 1.4 điểm ở n = 8. Nói thẳng: lợi ích nhỏ. Accuracy giảm khoảng 16–17 điểm khi n nhỏ cho cả hai (V mất 16.9, U mất 15.7), nên ở n nhỏ phương sai mới là vấn đề chính. U có ích khi tính SIGReg theo từng thiết bị với shard nhỏ.");
+s.addNotes("~1 phút 10. Trên CIFAR-10 chỉ đổi kích thước mẫu n để tính SIGReg, batch tối ưu vẫn 256. Số hạng SIGReg của V giảm một nửa mỗi khi n gấp đôi: đúng bias B/n. U không bao giờ tệ hơn, hơn 1.4 điểm ở n = 8. Ở n = 16, U hơn ở cả 3 seed, trung bình 0.9 điểm, nhưng p = 0.13 nên chưa có ý nghĩa thống kê. Nói thẳng: lợi ích nhỏ. Accuracy giảm khoảng 16–17 điểm khi n nhỏ cho cả hai (V mất 16.9, U mất 15.7), nên ở n nhỏ phương sai mới là vấn đề chính. U có ích khi tính SIGReg theo từng thiết bị với shard nhỏ.");
 
 // ================================================================ 17. Conclusion
 pres.addSection({ title: "Kết luận" });
@@ -453,13 +455,13 @@ s.addTable([
   tr("Backbone, kernel", "86.07", "83.90", "+2.17"),
   tr("Projector, linear", "84.67", "81.87", "+2.80"),
   tr("Projector, kNN (cosine)", "84.59", "81.04", "+3.55"),
-  tr("Projector |excess kurtosis|", "0.33", "2.34", ""),
+  tr("Projector |excess kurtosis|", "0.33", "2.34", "−2.00"),
 ], { x: 0.6, y: 1.35, w: 7.3, colW: [3.6, 1.25, 1.25, 1.2], fontSize: 17, color: C.text1, rowH: 0.62,
   border: { type: "solid", pt: 0.75, color: HEX.accent4 }, valign: "middle", margin: 0.08, fill: { color: C.background1 } });
-text(s, "p ≤ 0.007 cho mọi dòng accuracy (paired t-test qua seed).", 0.6, 5.85, 7.3, 0.4, { fontSize: 15, color: C.text2 });
+text(s, "p ≤ 0.007 cho mọi dòng (paired t-test qua seed).", 0.6, 5.85, 7.3, 0.4, { fontSize: 15, color: C.text2 });
 plate(s, 8.2, 1.35, 4.5, 5.4);
 text(s, [NL("H2: hình dạng có phải nguyên nhân?", { bold: true, fontSize: 19 }),
-  NL("RBIG10 làm projector 2M Gauss như EP, nhưng kNN chỉ +0.25 (81.04 → 81.29): dưới 10% khoảng cách 3.5 điểm.", { fontSize: 17 }),
+  NL("RBIG10 làm projector 2M gần Gauss như EP, nhưng kNN chỉ +0.25 (81.04 → 81.29): dưới 10% khoảng cách 3.6 điểm.", { fontSize: 17 }),
   NL(" ", { fontSize: 8 }),
   NL("H4: loss có dự đoán accuracy?", { bold: true, fontSize: 19 }),
   R("12 run EP: Spearman ρ = −0.94 (−0.985 sau chia λ^0.25). Gãy khi đổi estimator (n = 16: loss 0.9 vs 0.1, cùng 71–72%) và khi λ = 0 (loss ~10⁻⁶, accuracy 40%).", { fontSize: 17 })],

@@ -528,7 +528,7 @@ err  = mod2 - 2.0 * phi * c + phi.square()</code></pre>
         <li><b>Đóng băng</b> đặc trưng backbone (512 chiều) và projector (64 chiều) của ảnh gốc, không augmentation. Cách này đo chất lượng của biểu diễn, không đo khả năng fine-tune.</li>
         <li><b>Linear probe:</b> logistic đa lớp trên đặc trưng đã chuẩn hóa, weight decay chọn trên validation, rồi huấn luyện lại trên đủ 50k ảnh.</li>
         <li><b>Probe cục bộ:</b> kNN với \(k=20\) (vote cosine có trọng số nhiệt độ, hoặc đa số theo khoảng cách L2), và kernel Nadaraya–Watson. Lập luận Fisher của LeJEPA nói về loại probe này, nên cần đo riêng.</li>
-        <li><b>Chẩn đoán hình học:</b> effective rank của hiệp phương sai; sau khi làm trắng thì đo khoảng cách EP và \(|\)excess kurtosis\(|\) trung bình trên 512 hướng ngẫu nhiên. Kurtosis của Gauss bằng 3, nên excess kurtosis bằng 0 nghĩa là “giống Gauss” theo mômen bậc 4.</li>
+        <li><b>Chẩn đoán hình học:</b> effective rank của hiệp phương sai; sau khi làm trắng thì đo khoảng cách EP và \(|\)excess kurtosis\(|\) trung bình trên 1024 hướng ngẫu nhiên của đặc trưng tập test. Kurtosis của Gauss bằng 3, nên excess kurtosis bằng 0 nghĩa là “giống Gauss” theo mômen bậc 4.</li>
       </ul>
       <h3>Thống kê</h3>
       <p>So sánh chính dùng 3 seed, báo cáo trung bình ± độ lệch chuẩn. Kiểm định \(t\) <b>bắt cặp</b> theo seed (bậc tự do 2): seed \(i\) của EP so với seed \(i\) của 2M. Cách này loại bỏ dao động chung của từng seed. Với 3 seed, kiểm định chỉ đủ mạnh cho hiệu ứng lớn so với nhiễu, và các hiệu ứng ở H2 thuộc loại đó.</p>
@@ -550,17 +550,17 @@ err  = mod2 - 2.0 * phi * c + phi.square()</code></pre>
         <li>Khi thêm số hạng dự đoán (LeJEPA tuyến tính với view có nhiễu), xuất hiện thêm một nguồn co thứ hai. Nó do lực kéo của số hạng dự đoán, cỡ 0.5–4% tùy \(\lambda\), lớn nhất ở \(\lambda=0.02\). U-statistic không sửa được phần này.</li>
       </ul>
       <h3>Thí nghiệm 2: ablation kích thước chunk trên CIFAR-10</h3>
-      <p><b>Thiết kế tách biến.</b> Batch tối ưu vẫn là 256. Chỉ SIGReg được tính trên các chunk rời nhau kích thước \(n\), lấy trung bình, rồi nhân với kích thước cả batch. Nhờ vậy số bước, nhiễu gradient của số hạng dự đoán và trọng số của phần \(L(P)\) đều không đổi. Chỉ số hạng \(B(P)/n\) thay đổi.</p>
+      <p><b>Thiết kế tách biến.</b> Batch tối ưu vẫn là 256. Chỉ SIGReg được tính trên các chunk rời nhau kích thước \(n\), lấy trung bình, rồi nhân với kích thước cả batch. Nhờ vậy số bước, nhiễu gradient của số hạng dự đoán và trọng số của phần \(L(P)\) đều không đổi. Chỉ hành vi mẫu hữu hạn của ước lượng thay đổi: độ chệch \(B(P)/n\) và phương sai.</p>
       <div class="scroll"><table>
         <thead><tr><th>\(n\)</th><th class="n">V: linear / kNN</th><th class="n">U: linear / kNN</th><th class="n">Số hạng SIGReg V / U</th></tr></thead>
         <tbody>
           <tr><td>8</td><td class="n">66.2 / 58.9</td><td class="n"><b>67.6 / 60.6</b></td><td class="n">32.1 / 0.35</td></tr>
-          <tr><td>16</td><td class="n">71.3 / 64.5</td><td class="n"><b>72.1 / 65.6</b></td><td class="n">16.6 / 0.15</td></tr>
+          <tr><td>16</td><td class="n">71.2 / 64.5</td><td class="n"><b>72.1 / 65.6</b></td><td class="n">16.6 / 0.15</td></tr>
           <tr><td>32</td><td class="n">75.4 / 70.4</td><td class="n">75.4 / <b>70.9</b></td><td class="n">8.35 / 0.01</td></tr>
           <tr><td>64</td><td class="n">77.8 / 74.1</td><td class="n"><b>78.7 / 74.5</b></td><td class="n">4.08 / −0.11</td></tr>
           <tr><td>256</td><td class="n">83.1 / 80.7</td><td class="n">83.3 / 80.7</td><td class="n">0.77 / −0.28</td></tr>
         </tbody></table></div>
-      <p class="cap">Bảng 1. 50 epoch, \(\lambda=0.05\), batch 256. \(n=16\) chạy 3 seed; các hàng khác 1 seed, nhiễu giữa các lần chạy khoảng 0.1 điểm.</p>
+      <p class="cap">Bảng 1. 50 epoch, \(\lambda=0.05\), batch 256. \(n=16\): trung bình 3 seed (độ lệch chuẩn giữa các seed 0.2 với V, 0.5 với U); các hàng khác 1 seed.</p>
     </div>
     <div>
       <div class="pic"><img src="fig/h3_toy.png" alt="Độ lệch chuẩn embedding sau huấn luyện encoder tuyến tính: V bám đường 1 trừ 1 chia n, U ở 1" loading="lazy"></div>
@@ -568,8 +568,8 @@ err  = mod2 - 2.0 * phi * c + phi.square()</code></pre>
       <h3>Đọc kết quả</h3>
       <ul>
         <li><b>Dấu vân tay của \(B/n\):</b> từ \(n=8\) đến \(64\), số hạng SIGReg-V <i>giảm đúng một nửa mỗi khi \(n\) gấp đôi</i> (32.1 → 16.6 → 8.35 → 4.08), tức khoảng \(260/n\). Phần lớn giá trị loss V là độ chệch, không phải do embedding thiếu Gauss. U gần 0.</li>
-        <li><b>U không bao giờ tệ hơn V</b> và có ích nhất ở \(n\) nhỏ: +1.4 điểm linear ở \(n=8\), +0.9 ± 0.4 ở \(n=16\) (3 seed). Ở \(n=256\) thì như nhau.</li>
-        <li><b>Nhưng nguyên nhân chính không phải độ chệch:</b> cả V lẫn U đều tụt khoảng 17 điểm khi đi từ \(n=256\) xuống \(n=8\). Ở \(n\) nhỏ, <i>phương sai</i> của ước lượng mới là vấn đề lớn.</li>
+        <li><b>U không bao giờ tệ hơn V:</b> hơn 0 đến 1.4 điểm linear khi \(n\le64\) (+1.4 ở \(n=8\)), như nhau ở \(n=256\). Ở \(n=16\), U hơn ở cả 3 seed (+0.5, +0.5, +1.6; trung bình +0.9), nhưng kiểm định \(t\) bắt cặp cho \(p=0.13\): lợi ích nhất quán nhưng chưa có ý nghĩa thống kê.</li>
+        <li><b>Nhưng nguyên nhân chính không phải độ chệch:</b> cả V lẫn U đều tụt mạnh khi đi từ \(n=256\) xuống \(n=8\) (V mất 16.9 điểm, U mất 15.7). Ở \(n\) nhỏ, <i>phương sai</i> của ước lượng mới là vấn đề lớn.</li>
         <li><b>Ý nghĩa thực tế:</b> với batch 256 thì độ chệch chỉ khoảng 0.4%. Nó đáng kể khi SIGReg được tính riêng trên từng GPU với shard nhỏ, và lúc đó U là cách sửa miễn phí. Bản U của mình chậm hơn 10% (57 so với 52 giây mỗi epoch); đây là chi phí phụ của cách viết code, độ phức tạp không đổi.</li>
       </ul>
       <p class="cap"><span class="tag">Giới hạn:</span> ablation này dùng \(\lambda=0.05\) mặc định của LeJEPA, không phải 0.02 đã chọn. Phần lớn các hàng chỉ có 1 seed.</p>
@@ -612,7 +612,7 @@ err  = mod2 - 2.0 * phi * c + phi.square()</code></pre>
       <h3>Đọc kết quả</h3>
       <ul>
         <li><b>Đủ nhãn:</b> độ chính xác không đổi theo \(\gamma\), lệch không quá 0.1 điểm. Mệnh đề 1 đúng trên dữ liệu thật.</li>
-        <li><b>Ít nhãn:</b> làm trắng có hại. 1-shot giảm từ 53% xuống 20%, 10-shot từ 76% xuống 39%.</li>
+        <li><b>Ít nhãn:</b> làm trắng có hại. Với EP, 1-shot giảm từ 52.7% xuống 20.2%, 10-shot từ 75.5% xuống 39.1%; 2M cũng vậy.</li>
         <li><b>Lý do nằm ở phổ:</b> ở mọi mô hình, 5% thành phần chính đầu tiên (26 trên 512) chứa 98.0–98.7% độ phân tán giữa các lớp. Tỉ số Fisher của từng thành phần có tương quan Spearman 0.87–0.89 với trị riêng. Nghĩa là nhãn nằm trên vài hướng có phương sai lớn, đúng trường hợp thuận lợi của Mệnh đề 2. Làm trắng dìm các hướng này xuống ngang với hàng trăm hướng nhiễu.</li>
         <li><b>Lợi thế của EP nằm ở phổ:</b> EP hơn 2M ở 1-shot 3.1 điểm khi \(\gamma=1\) và 5.3 điểm khi \(\gamma=2\), nhưng biến mất khi \(\gamma=0\). Vậy lợi thế này được mang bởi cấu trúc phổ mà mạng học được.</li>
       </ul>
@@ -637,7 +637,7 @@ err  = mod2 - 2.0 * phi * c + phi.square()</code></pre>
           <tr><td>Projector, linear</td><td class="n"><b>84.67 ± 0.13</b></td><td class="n">81.87 ± 0.27</td><td class="n">+2.80</td><td class="n">.002</td></tr>
           <tr><td>Projector, kNN cosine</td><td class="n"><b>84.59 ± 0.23</b></td><td class="n">81.04 ± 0.09</td><td class="n">+3.55</td><td class="n">.001</td></tr>
           <tr><td>Effective rank backbone</td><td class="n">101.9 ± 0.9</td><td class="n">87.9 ± 1.2</td><td class="n">+13.9</td><td class="n">.002</td></tr>
-          <tr><td>|Excess kurtosis| projector</td><td class="n">0.33</td><td class="n">2.34 ± 0.23</td><td class="n"></td><td class="n"></td></tr>
+          <tr><td>|Excess kurtosis| projector</td><td class="n">0.33 ± 0.00</td><td class="n">2.34 ± 0.23</td><td class="n">−2.00</td><td class="n">.004</td></tr>
         </tbody></table></div>
       <p class="cap">Bảng 3. CIFAR-10, ResNet-18, \(\lambda=0.02\). Δ và \(p\) từ kiểm định \(t\) bắt cặp theo seed.</p>
       <ul>
@@ -669,12 +669,12 @@ err  = mod2 - 2.0 * phi * c + phi.square()</code></pre>
       <p class="cap">Hình 3. Projector, trung bình ± độ lệch chuẩn qua 3 seed. Trục ngang là khoảng cách EP của đặc trưng đã làm trắng; bên trái là Gauss hơn. Điểm tô đặc là đặc trưng gốc.</p>
       <h3>Cả hai dự đoán đều sai</h3>
       <ul>
-        <li><b>Gauss hóa 2M bằng RBIG10:</b> projector 2M gần Gauss như của EP (|kurtosis| 1.85 → 0.41, khoảng cách EP 0.011 → 0.002). Nhưng kNN chỉ tăng 0.25 điểm (81.04 → 81.29), chưa tới 10% khoảng cách 3.5 điểm.</li>
-        <li><b>Phá Gauss mạnh (pow3):</b> hại <i>linear</i> nhiều hơn kNN (EP: −3.0 so với −1.5).</li>
-        <li><b>EP sau khi bị làm kém Gauss hơn cả 2M gốc</b> (pow2, |kurtosis| 0.89) vẫn hơn 2M 2.9 điểm kNN.</li>
+        <li><b>Gauss hóa 2M bằng RBIG10:</b> projector 2M gần Gauss như của EP (|kurtosis| 1.85 → 0.41, so với 0.28 của EP; khoảng cách EP 0.011 → 0.002). Nhưng kNN chỉ tăng 0.25 điểm (81.04 → 81.29), chưa tới 10% khoảng cách 3.6 điểm.</li>
+        <li><b>Phá Gauss mạnh (pow3):</b> hại <i>linear</i> nhiều hơn kNN (EP: −3.0 so với −1.5; 2M: −3.8 so với −1.3).</li>
+        <li><b>EP bị phá Gauss đến mức của 2M gốc</b> (pow3: cùng khoảng cách EP 0.011, |kurtosis| 2.54 so với 1.85) vẫn hơn 2M gốc 2.0 điểm kNN, và ngang 2M ở linear (81.6 so với 81.8) dù pow3 tự nó làm mất 3–4 điểm linear.</li>
       </ul>
-      <div class="box"><p><b>Kết luận H2.</b> Lợi thế của EP nằm ở <i>đặc trưng mà mạng học được</i> khi EP là tín hiệu huấn luyện. Bằng chứng là effective rank cao hơn và cấu trúc phổ ở H1. Lợi thế không nằm ở hình dạng Gauss của embedding cuối cùng. Kết quả EJB nói cùng điều đó.</p></div>
-      <p class="cap"><span class="tag">Hai lưu ý về số liệu.</span> (1) Kurtosis của 2M gốc là 1.85 trong H2b nhưng 2.34 trong Bảng 3, vì hai con số đến từ hai script đo khác nhau (cách làm trắng và số hướng khác nhau); thứ tự EP &lt; 2M giữ nguyên. (2) Trên backbone 512 chiều, RBIG phá luôn kNN (86.5 → 76.6) vì trộn các hướng gần như rỗng vào cấu trúc lân cận. Nâng ngưỡng trị riêng khi làm trắng từ \(10^{-5}\) lên \(10^{-2}\) khôi phục phần lớn (82.1), nên chỉ kết luận từ projector.</p>
+      <div class="box"><p><b>Kết luận H2.</b> Lợi thế của EP nằm ở <i>đặc trưng mà mạng học được</i> khi EP là tín hiệu huấn luyện. Bằng chứng là effective rank cao hơn (ở 100 epoch) và cấu trúc phổ ở H1. Lợi thế không nằm ở hình dạng Gauss của embedding cuối cùng. Kết quả EJB nói cùng điều đó.</p></div>
+      <p class="cap"><span class="tag">Hai lưu ý về số liệu.</span> (1) Kurtosis của 2M gốc là 1.85 trong H2b nhưng 2.34 trong Bảng 3, vì H2b đo trên đặc trưng tập train (nơi fit các phép biến đổi, 512 hướng), còn Bảng 3 đo trên tập test (1024 hướng); thứ tự EP &lt; 2M giữ nguyên. (2) Trên backbone 512 chiều, RBIG làm kNN mất 10 điểm (86.5 → 76.6) vì trộn các hướng gần như rỗng vào cấu trúc lân cận. Nâng ngưỡng trị riêng khi làm trắng từ \(10^{-5}\) lên \(10^{-2}\) khôi phục hơn một nửa phần mất (76.1 → 82.1 với RBIG3, 1 seed), nên chỉ kết luận từ projector.</p>
     </div>
   </div>
 </div></section>
@@ -687,7 +687,7 @@ err  = mod2 - 2.0 * phi * c + phi.square()</code></pre>
       <p>Gộp loss huấn luyện và độ chính xác online-probe của mọi run CIFAR-10 tại mọi epoch có đánh giá (35 run). Đo Spearman \(\rho\) (tương quan thứ hạng, không cần quan hệ tuyến tính). LeJEPA chia loss cho \(\lambda^{\alpha}\) để so được các run có \(\lambda\) khác nhau, nên mình quét \(\alpha\).</p>
       <h3>Kết quả</h3>
       <ul>
-        <li>12 run EP dùng V-statistic trên cả batch (72 checkpoint): \(\rho=-0.94\), và \(-0.985\) khi \(\alpha=0.25\). Con số gần với báo cáo của LeJEPA (\(\rho\approx0.99\) với \(\alpha\approx0.4\)).</li>
+        <li>12 run EP dùng V-statistic trên cả batch (72 checkpoint): \(\rho=-0.94\), và \(-0.985\) khi \(\alpha=0.25\). Con số gần với báo cáo của LeJEPA (\(|\rho|\approx0.99\) với \(\alpha\approx0.4\)).</li>
         <li>2M: \(\rho\) từ −0.98 lên −0.99 (\(\alpha=0.15\)).</li>
         <li><b>Dự đoán ban đầu sai:</b> mình nghĩ số epoch tạo ra phần lớn tương quan. Thực tế, trong cùng một epoch, \(\rho\) vẫn là −0.83 trên mọi run EP, gần với −0.85 khi gộp.</li>
       </ul>
@@ -712,7 +712,7 @@ err  = mod2 - 2.0 * phi * c + phi.square()</code></pre>
   <div class="grid4">
     <div class="box"><h3>Là tín hiệu huấn luyện thì tốt</h3><p>EP thắng khớp 2 mômen và khớp 4 mômen ở cùng ngân sách. Loss là tiêu chí chọn mô hình tốt trong một cấu hình.</p></div>
     <div class="box"><h3>Là mô tả hình học thì gây hiểu lầm</h3><p>Backbone tốt thì bất đẳng hướng mạnh (H1). Đổi độ Gauss sau huấn luyện gần như không ảnh hưởng (H2). Embedding Gauss nhất, của EJB, lại tệ nhất.</p></div>
-    <div class="box"><h3>Ước lượng quan trọng hơn LeJEPA thừa nhận</h3><p>Độ chệch của V đúng bằng \(1/n\) trên độ lệch chuẩn, thấy được trong loss, và làm loss không so được giữa các \(n\) (H3, H4).</p></div>
+    <div class="box"><h3>Ước lượng quan trọng hơn LeJEPA thừa nhận</h3><p>Độ chệch của V xấp xỉ \(1/n\) (bậc nhất) trên độ lệch chuẩn, thấy được trong loss, và làm loss không so được giữa các \(n\) (H3, H4), dù nó chỉ đổi accuracy tối đa khoảng 1 điểm.</p></div>
     <div class="box"><h3>Khuyến nghị thực hành</h3><p>Giữ EP. Dùng U-statistic khi SIGReg tính trên shard nhỏ. Chỉ so loss trong cùng một cấu hình.</p></div>
   </div>
   <h3>Giới hạn cần nói trước khi bị hỏi</h3>
@@ -721,7 +721,7 @@ err  = mod2 - 2.0 * phi * c + phi.square()</code></pre>
     <li><b>Số seed:</b> EP vs 2M có 3 seed, đủ cho các kiểm định bắt cặp ở trên nhưng không đủ cho hiệu ứng nhỏ. CIFAR-100 và EJB chỉ có 1 seed, EJB chỉ 50 epoch.</li>
     <li><b>\(\lambda\) của ablation H3</b> là 0.05 mặc định, không phải 0.02 đã chọn.</li>
     <li><b>H2b là can thiệp sau huấn luyện,</b> không thay được một thí nghiệm huấn luyện chỉ đổi độ Gauss của đích. Trên backbone, chính phép biến đổi làm hỏng cấu trúc lân cận.</li>
-    <li><b>Cách giải thích “EP cho gradient điều kiện tốt hơn, trải thông tin ra nhiều hướng hơn”</b> khớp với effective rank cao hơn, nhưng chưa được kiểm trực tiếp.</li>
+    <li><b>Cách giải thích “EP cho gradient điều kiện tốt hơn, trải thông tin ra nhiều hướng hơn”</b> khớp với effective rank cao hơn ở 100 epoch (ở 50 epoch thì chưa), nhưng chưa được kiểm trực tiếp.</li>
   </ul>
   <footer><p>Số liệu lấy từ báo cáo <code>report/Pattern.docm</code> và nhật ký <code>notes/03_nhat_ky_thi_nghiem.md</code>. Hình 1–4 là hình gốc của báo cáo. Các hình động tự tính trong trình duyệt từ công thức ở từng mục; phổ trong hình Mệnh đề 2 và dữ liệu hai lớp ở Mệnh đề 1 là dữ liệu minh họa.</p></footer>
 </div></section>

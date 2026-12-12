@@ -471,7 +471,7 @@ footer{padding:24px max(5vw,16px);color:var(--mut);font-size:14px}
       <h3>Các bước</h3>
       <ol class="steps">
         <li>Huấn luyện LeJEPA 50 epoch, λ = 0,05, batch 256, với n ∈ {8, 16, 32, 64, 256} và cả V lẫn U.</li>
-        <li>n = 16 chạy 3 seed. Các n khác chạy 1 seed (dao động giữa các lần chạy khoảng 0,1 điểm).</li>
+        <li>n = 16 chạy 3 seed (độ lệch chuẩn giữa các seed 0,2 với V, 0,5 với U). Các n khác chạy 1 seed.</li>
         <li>Đo độ chính xác của probe tuyến tính và kNN (cosine) trên backbone, cùng giá trị số hạng SIGReg cuối huấn luyện.</li>
       </ol>
     </div>
@@ -494,7 +494,7 @@ footer{padding:24px max(5vw,16px);color:var(--mut);font-size:14px}
         <small>\(\mathcal N_{20}(x)\) là 20 ảnh huấn luyện gần x nhất theo cosine.</small></li>
       <li><b>So sánh</b>
         $$\Delta_n=\mathrm{Acc}_U(n)-\mathrm{Acc}_V(n),\qquad \text{mất do n nhỏ}=\mathrm{Acc}(256)-\mathrm{Acc}(8)$$
-        <small>\(\Delta_8=+1{,}4\), \(\Delta_{16}=+0{,}9\pm0{,}4\) (trung bình ± độ lệch chuẩn 3 seed), \(\Delta_{256}=+0{,}2\). Mất do n nhỏ: 16,9 điểm với V, 15,7 điểm với U.</small></li>
+        <small>\(\Delta_8=+1{,}4\), \(\Delta_{16}=+0{,}9\), \(\Delta_{256}=+0{,}2\). Ở n = 16 so từng cặp seed: \(d=(+0{,}51;\,+0{,}54;\,+1{,}55)\), \(t=\bar d/(s_d/\sqrt3)=0{,}87/(0{,}59/\sqrt3)=2{,}54\), bậc tự do 2, \(p=0{,}13\). Mất do n nhỏ: 16,9 điểm với V, 15,7 điểm với U.</small></li>
     </ol>
   </div>
 
@@ -515,7 +515,7 @@ footer{padding:24px max(5vw,16px);color:var(--mut);font-size:14px}
   <h3>Cách đọc kết quả</h3>
   <ul class="read">
     <li style="--k:var(--or)"><b>Dấu vân tay của độ chệch:</b> số hạng của V giảm 32,1 → 16,6 → 8,35 → 4,08 khi n = 8 → 64, đúng dạng B/n. Độ chệch có thật trên mạng thật.</li>
-    <li style="--k:var(--bl)"><b>U không bao giờ tệ hơn V:</b> hơn 1,4 điểm ở n = 8, hơn 0,9 ± 0,4 ở n = 16 (3 seed), ngang nhau ở n = 256. kNN cho cùng xu hướng: 60,6 so với 58,9 ở n = 8.</li>
+    <li style="--k:var(--bl)"><b>U không bao giờ tệ hơn V:</b> hơn 1,4 điểm ở n = 8; ở n = 16 hơn trên cả 3 seed (trung bình 0,9 điểm, nhưng p = 0,13 nên chưa có ý nghĩa thống kê); ngang nhau ở n = 256. kNN cho cùng xu hướng: 60,6 so với 58,9 ở n = 8.</li>
     <li style="--k:var(--ink)"><b>Nhưng phương sai lấn át:</b> từ n = 256 xuống 8, V mất 16,9 điểm (83,1 → 66,2), U mất 15,7 điểm (83,3 → 67,6). Sửa chệch chỉ lấy lại 1,4 điểm. Ở n nhỏ, vấn đề chính là ước lượng quá nhiễu.</li>
     <li style="--k:var(--gr)"><b>Ý nghĩa thực tế:</b> với batch 256 như thường dùng, độ chệch chỉ khoảng 1/256 ≈ 0,4%. U đáng dùng khi tính SIGReg riêng trên từng thiết bị với nhóm nhỏ, vì đó là bản sửa miễn phí.</li>
   </ul>
@@ -524,7 +524,7 @@ footer{padding:24px max(5vw,16px);color:var(--mut);font-size:14px}
     <thead><tr><th>n</th><th>V: tuyến tính / kNN</th><th>U: tuyến tính / kNN</th><th>Số hạng SIGReg V / U</th></tr></thead>
     <tbody>
       <tr><td>8</td><td>66,2 / 58,9</td><td><b>67,6 / 60,6</b></td><td>32,1 / 0,35</td></tr>
-      <tr><td>16</td><td>71,3 / 64,5</td><td><b>72,1 / 65,6</b></td><td>16,6 / 0,15</td></tr>
+      <tr><td>16</td><td>71,2 / 64,5</td><td><b>72,1 / 65,6</b></td><td>16,6 / 0,15</td></tr>
       <tr><td>32</td><td>75,4 / 70,4</td><td>75,4 / <b>70,9</b></td><td>8,35 / 0,01</td></tr>
       <tr><td>64</td><td>77,8 / 74,1</td><td><b>78,7 / 74,5</b></td><td>4,08 / −0,11</td></tr>
       <tr><td>256 (cả batch)</td><td>83,1 / 80,7</td><td>83,3 / 80,7</td><td>0,77 / −0,28</td></tr>
@@ -545,7 +545,7 @@ footer{padding:24px max(5vw,16px);color:var(--mut);font-size:14px}
     <div><b>Quy mô nhỏ</b><p>Chỉ dùng CIFAR-10 và ResNet-18. Bài báo gốc chạy ImageNet với ViT.</p><p class="say">"Kết quả của em ở quy mô nhỏ, nhưng các mệnh đề là toán, không phụ thuộc quy mô."</p></div>
     <div><b>H1 mô phỏng chọn λ theo đáp án</b><p>Mức phạt tối ưu được chọn dựa trên sai số thật.</p><p class="say">"Em chọn như vậy để so sánh công bằng giữa các mức méo. Trên CIFAR-10 thì em chọn bằng leave-one-out, không nhìn tập kiểm tra."</p></div>
     <div><b>H1 CIFAR là biến đổi sau huấn luyện</b><p>Chưa huấn luyện ra đặc trưng tròn ngay từ đầu.</p><p class="say">"Em cố ý làm vậy để giữ nguyên thông tin và chỉ đổi hình dạng."</p></div>
-    <div><b>H3 CIFAR ít seed, lợi ích nhỏ</b><p>Chỉ n = 16 có 3 seed. U hơn khoảng 1 điểm khi n nhỏ.</p><p class="say">"Độ chệch có thật và sửa miễn phí, nhưng ở batch thường dùng thì gần như không đáng kể."</p></div>
+    <div><b>H3 CIFAR ít seed, lợi ích nhỏ</b><p>Chỉ n = 16 có 3 seed. U hơn 0–1,4 điểm khi n nhỏ; ở n = 16 thì p = 0,13.</p><p class="say">"Độ chệch có thật và sửa miễn phí, nhưng ở batch thường dùng thì gần như không đáng kể."</p></div>
   </div>
 </div></section>
 </main>
@@ -582,7 +582,7 @@ const h3=[[4,.7494,1.0014],[8,.8808,1.0030],[16,.9415,1.0054],[32,.9709,.9959],[
 document.getElementById('h3t').innerHTML=h3.map(([n,v,u])=>{const p=1-1/n,d=v-p;return '<tr><td>'+n+'</td><td>'+fmt(p,4)+'</td><td>'+fmt(v,4)+'</td><td>'+(d>=0?'+':'')+fmt(d,4)+'</td><td>'+fmt(u,4)+'</td></tr>'}).join('');
 
 /* H3 CIFAR bars */
-const ns=[8,16,32,64,256],V=[66.2,71.3,75.4,77.8,83.1],U=[67.6,72.1,75.4,78.7,83.3],S=[32.1,16.6,8.35,4.08,0.77];
+const ns=[8,16,32,64,256],V=[66.2,71.2,75.4,77.8,83.1],U=[67.6,72.1,75.4,78.7,83.3],S=[32.1,16.6,8.35,4.08,0.77];
 document.getElementById('accBars').innerHTML=ns.map((n,i)=>'<span class="lab">n = '+n+'</span><div class="row"><div class="b bv" style="width:'+V[i]+'%">'+fmt(V[i],1)+'</div><div class="b bu" style="width:'+U[i]+'%">'+fmt(U[i],1)+'</div></div>').join('');
 document.getElementById('sigBars').innerHTML=ns.map((n,i)=>'<span class="lab">n = '+n+'</span><div class="row"><div class="b bv" style="width:max('+(S[i]/S[0]*100)+'%,46px)">'+fmt(S[i],S[i]<10?2:1)+'</div></div>').join('');
 
