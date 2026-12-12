@@ -120,8 +120,7 @@ def h4_compact():
     ax[0].set_xlabel("training loss")
     ax[0].set_ylabel("online probe acc. (%)")
     ax[0].set_title("(a) EP, all checkpoints")
-    ax[0].legend(frameon=False, loc="upper right", handletextpad=0.1, borderpad=0, labelspacing=0.2,
-                 markerscale=1.5)
+    lam_handles, lam_labels = ax[0].get_legend_handles_labels()  # shared by the circles of panel (b)
     f50 = [p for p in fin if p["test"] == "ep" and p["E"] == 50 and p["lamb"] > 0]
     for p in f50:
         mk = "o" if p["n"] == 256 else ("^" if p["est"] == "V" else "v")
@@ -140,7 +139,10 @@ def h4_compact():
     ax[2].set_ylabel(r"$-\rho$(loss, acc.)")
     ax[2].set_title(r"(c) rank correlation")
     ax[2].legend(frameon=False, loc="lower left", handlelength=1.5, borderpad=0, labelspacing=0.2)
-    fig.tight_layout(w_pad=0.4)
+    # one row of lambda colours above the panels: inside panel (a) every corner hides some checkpoints
+    fig.tight_layout(w_pad=0.4, rect=(0, 0, 1, 0.92))
+    fig.legend(lam_handles, lam_labels, loc="upper center", ncol=len(lam_labels), frameon=False,
+               handletextpad=0.1, columnspacing=1.2, markerscale=1.5)
     _save(fig, "h4_compact")
 
 

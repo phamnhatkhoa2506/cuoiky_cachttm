@@ -127,6 +127,7 @@ TOK = re.compile(r"(\*\*.+?\*\*|\*[^*]+?\*|\^\{[^}]*\}|_\{[^}]*\})")
 
 def runs(s, b=False, i=False, va=None, sz=None, hl=None):
     s = re.sub(r"\[@([^\]]+)\]", cite, s)
+    s = re.sub(r"§(fig|tab):(\w+)", lambda m: str((FIGNO if m.group(1) == "fig" else TABNO)[m.group(2)]), s)
     out = []
     for part in TOK.split(s):
         if not part:
@@ -200,11 +201,18 @@ def field(seq, num, b=False, switches=""):
 
 
 COUNT = {"Figure": 0, "Table": 0, "Equation": 0}
+# Figure and table numbers by label, in order of appearance. The text cites them through these dicts and
+# CAPTION() checks the order, so moving a section cannot leave a stale "Table 1" in the prose.
+FIGNO = {"h1": 1, "h3": 2, "h2b": 3, "h4": 4}
+TABNO = {"h1": 1, "h3": 2, "h2": 3, "h2ejb": 4}
 
 
-def CAPTION(kind, text):
+def CAPTION(kind, text, label):
     COUNT[kind] += 1
     n = COUNT[kind]
+    expected = (FIGNO if kind == "Figure" else TABNO)[label]
+    if n != expected:
+        raise SystemExit(f"{kind} {label!r} is number {n} in the document but {expected} in the label table")
     style, label = ("figurecaption", "Fig.") if kind == "Figure" else ("tablecaption", "Table")
     jc = '<w:jc w:val="both"/>' if len(text) > 90 else ""
     return (f'<w:p><w:pPr><w:pStyle w:val="{style}"/>{jc}</w:pPr>{run(label + " ", b=True)}'
@@ -305,21 +313,25 @@ def eq_ustat():
 
 # --------------------------------------------------------------------------------------------- tables & figures
 def TABLE(header_rows, rows, widths, first_left=True):
-    """header_rows/rows: lists of cells; a cell is text or (text, span)."""
+    """header_rows/rows: lists of cells; a cell is text, (text, span) or (text, span, True).
+
+    The third form draws a thin rule under the cell (booktabs' cmidrule); put an empty narrow column between two
+    such groups so that their rules do not join."""
     total = sum(widths)
     grid = "".join(f'<w:gridCol w:w="{w}"/>' for w in widths)
 
     def row(cells, top=0, bottom=0, header=False, keep=True):
         out, col = [], 0
         for ci, c in enumerate(cells):
-            text, span = (c, 1) if isinstance(c, str) else c
+            text, span, rule = (c, 1, False) if isinstance(c, str) else (tuple(c) + (False,))[:3]
             w = sum(widths[col:col + span])
+            cell_bottom = bottom or (4 if rule else 0)
             borders = ""
-            if top or bottom:
+            if top or cell_bottom:
                 borders = "<w:tcBorders>" + \
                           (f'<w:top w:val="single" w:sz="{top}" w:space="0" w:color="000000"/>' if top else "") + \
-                          (f'<w:bottom w:val="single" w:sz="{bottom}" w:space="0" w:color="000000"/>' if bottom
-                           else "") + "</w:tcBorders>"
+                          (f'<w:bottom w:val="single" w:sz="{cell_bottom}" w:space="0" w:color="000000"/>'
+                           if cell_bottom else "") + "</w:tcBorders>"
             gs = f'<w:gridSpan w:val="{span}"/>' if span > 1 else ""
             jc = "left" if (ci == 0 and first_left) else "center"
             kn = "<w:keepNext/>" if keep else ""
@@ -378,6 +390,12 @@ def FIGURE(name, width_in):
 def body():
     B = []
     add = B.append
+
+    def add_eq(omml):
+        # keep the sentence that introduces a display equation on the same page as the equation
+        B[-1] = re.sub(r"(<w:pPr>(?:<w:pStyle [^>]*/>)?)", r"\1<w:keepNext/>", B[-1], count=1)
+        add(EQ(omml))
+
     # ---- front matter
     add(f'<w:p><w:pPr><w:pStyle w:val="papertitle"/></w:pPr>{run(TITLE)}</w:p>')
     add(f'<w:p><w:pPr><w:pStyle w:val="author"/></w:pPr>{run(AUTHOR)}</w:p>')
@@ -389,15 +407,15 @@ def body():
             "enforces this target with SIGReg, a sliced Epps–Pulley normality test. We audit four claims behind "
             "this design with ResNet-18 on CIFAR-10/100 under a free-GPU budget. (i) The minibatch V-statistic used "
             "by SIGReg is biased: for LeJEPA's weight function its expected minimizer has standard deviation "
-            "1 − 1/*n* + *O*(*n*^{−2}), which simulations reproduce to three "
-            "decimals. An unbiased U-statistic removes the shrinkage at the same *O*(*n*) cost, although at small "
+            "1 − 1/*n* + *O*(*n*^{−2}), which simulations reproduce to within "
+            "0.006. An unbiased U-statistic removes the shrinkage at the same *O*(*n*) cost, although at small "
             "*n* the variance of the estimate, not its bias, dominates the accuracy loss. (ii) For linear probes, "
             "isotropy is irrelevant with enough labels and acts as an implicit prior otherwise. Learned features are "
             "strongly anisotropic, and this helps: whitening them lowers 1-shot accuracy from 53% to 20%. (iii) "
             "Matching the full distribution beats matching two moments by 1.8 (linear) to 3.6 (projector kNN) "
             "points over three seeds (*p* ≤ 0.007), but post-hoc Gaussianization of the two-moment "
             "embeddings recovers less than 10% of the gap. (iv) The training loss tracks accuracy "
-            "(Spearman ρ = −0.98) only within one estimator, dataset and λ > 0. "
+            "(Spearman ρ from −0.94 to −0.99) only within one estimator, dataset and λ > 0. "
             "Together, the results suggest that the isotropic Gaussian works as a training signal rather than as a "
             "geometric property that explains downstream accuracy.", sz=None) + "</w:p>")
     add('<w:p><w:pPr><w:pStyle w:val="keywords"/></w:pPr>' + run("Keywords:", b=True) + run(
@@ -430,8 +448,9 @@ def body():
     add(P1("On the theory side, we show that unregularized linear probes are invariant to any invertible linear "
            "transform of the features, so isotropy matters for them only through regularization, where it encodes "
            "a prior about the task (Sect. 3.1). We also locate the minimizer of the expected minibatch SIGReg: the "
-           "V-statistic shrinks the embedding standard deviation to 1 − 1/*n* for LeJEPA's weight "
-           "function, and a one-line U-statistic removes this bias (Sect. 3.2). On the empirical side, we "
+           "V-statistic shrinks the embedding standard deviation to 1 − 1/*n* + *O*(*n*^{−2}) for "
+           "LeJEPA's weight function, and a one-line U-statistic, which LeJEPA mentions but does not "
+           "explore, removes this bias (Sect. 3.2). On the empirical side, we "
            "re-implement LeJEPA so that the univariate test, the estimator and the SIGReg sample size can be "
            "changed independently, and we run controlled experiments with ResNet-18 on CIFAR-10/100 (Sects. 4–5)."))
     add(P("The answers differ by hypothesis. The theory of H3 is confirmed almost exactly. H1 holds, but real features "
@@ -444,9 +463,10 @@ def body():
     add(H1("Background: LeJEPA and SIGReg"))
     add(P1("Given an image *x*, an encoder *f*_{θ} (a backbone followed by a projector) maps *V* augmented views "
            "to embeddings *z*_{v} = *f*_{θ}(*x*_{v}) ∈ ℝ^{K}. LeJEPA minimizes"))
-    add(EQ(eq_loss()))
-    add(P1("where *z̄* is the mean embedding of the *V* views. The first term makes every view predict the "
-           "mean; the second pushes the distribution *P* of the embeddings toward \U0001d4a9(0, *I*_{K}). By "
+    add_eq(eq_loss())
+    add(P1("where *z̄* is the mean embedding of the *V* views; as in the official code, the first term is also "
+           "averaged over the images of the batch and the *K* coordinates. The first term makes every view "
+           "predict the mean; the second pushes the distribution *P* of the embeddings toward \U0001d4a9(0, *I*_{K}). By "
            "the Cramér–Wold theorem [@cramer], *P* = \U0001d4a9(0, *I*) if and only if "
            "every projection *a*^{⊤}*z* with ‖*a*‖ = 1 is \U0001d4a9(0, 1). SIGReg "
            "therefore draws *M* random unit directions at every step and averages a univariate statistic over them. "
@@ -454,7 +474,7 @@ def body():
            "characteristic function φ̂_{n}(*t*) = (1/*n*) Σ_{j} exp(i*tx*_{j}) "
            "of the projected samples *x*_{j} and the standard normal characteristic function "
            "ψ(*t*) = exp(−*t*^{2}/2):"))
-    add(EQ(eq_ep()))
+    add_eq(eq_ep())
     add(P1("The official code evaluates the integral with a 17-point trapezoid rule on *t* ∈ [0, 3]. "
            "Because |φ̂_{n}| ≤ 1, EP has bounded gradients. We compare it with two other "
            "univariate tests from the official code base. **2M** matches only the mean and variance of each "
@@ -502,21 +522,22 @@ def body():
     add(P1("Isotropic features are thus optimal exactly when the task prior is isotropic in feature coordinates. "
            "LeJEPA's Lemma 1 places β^{⋆} on the smallest-variance direction, which is the worst case; if "
            "the label information lies on high-variance directions, anisotropy *helps*. The linear-probe argument "
-           "for isotropy is therefore a minimax statement plus an implicit assumption about tasks. Section 5.2 "
+           "for isotropy is therefore a minimax statement plus an implicit assumption about tasks. Section 5.1 "
            "checks which case real features fall into."))
     add(H2("The Minibatch Bias of SIGReg Shrinks Embeddings"))
     add(P1("SIGReg is computed on a minibatch of *n* embeddings per view. Since "
            "E[|φ̂_{n}(*t*)|^{2}] = |φ(*t*)|^{2} + (1 − |φ(*t*)|^{2})/*n*, "
            "the expected loss is a population distance plus a bias term (LeJEPA's Theorem 6):"))
-    add(EQ(eq_bias()))
+    add_eq(eq_bias())
     add(P1("The bias *B*(*P*) ≥ 0 vanishes only for a point mass, so it rewards concentration. LeJEPA "
-           "calls it negligible but does not locate the minimizer. Every one-dimensional projection of an isotropic "
+           "calls it “minimal and not a concern even for minibatches as small as 16” [@lejepa] but reports no "
+           "experiment and does not locate the minimizer. Every one-dimensional projection of an isotropic "
            "Gaussian embedding is \U0001d4a9(0, *s*^{2}), and for this scale family the minimizer can be "
            "computed."))
     add(PROP("Proposition 3 (shrinkage).",
              "For w(t) = exp(−bt^{2}) and P_{s} = \U0001d4a9(0, s^{2}), the minimizer "
              "of s ↦ L(P_{s}) + B(P_{s})/n is"))
-    add(EQ(eq_shrink()))
+    add_eq(eq_shrink())
     add(P1("*For LeJEPA's weight, b = 1/2, this gives s*^{⋆}*(n) = 1 − 1/n"
            " + O(n*^{−2}*).*"))
     add(PROOF("Write φ_{s}(*t*) = exp(−*s*^{2}*t*^{2}/2) and *a* = *b* + 1. "
@@ -527,19 +548,21 @@ def body():
               "−*B*′(1)/(*nL*″(1)) + *O*(*n*^{−2}) = "
               "−2*a*/(3*n*) + *O*(*n*^{−2})."))
     add(P1("The constant is exactly one for the weight that LeJEPA uses. A per-device batch of *n* = 16 "
-           "therefore targets a standard deviation of 0.94, about 12% less variance, independently of the network."))
+           "therefore targets a standard deviation of 0.94 from the SIGReg term alone (about 12% less "
+           "variance), whatever the network."))
     add(PROP("Proposition 4 (unbiased estimator).",
              "The statistic (n|φ̂_{n}|^{2} − 1)/(n − 1) equals the U-statistic "
              "Σ_{j≠k} cos(t(x_{j} − x_{k}))/(n(n − 1)) and is unbiased for "
              "|φ|^{2}. Hence"))
-    add(EQ(eq_ustat()))
+    add_eq(eq_ustat())
     add(P1("*satisfies* E[EP^{U}_{n}] = *nL*(*P*)*, is minimized in expectation by* "
            "\U0001d4a9(0, 1) *for every n* ≥ 2*, and costs O(nM) like the original.*"))
     add(PROOF("*n*^{2}|φ̂_{n}|^{2} = *n* + Σ_{j≠k} cos(*t*(*x*_{j}"
               " − *x*_{k})), and E[cos(*t*(*x*_{j} − *x*_{k}))] = "
               "|φ(*t*)|^{2} for *j* ≠ *k*. The cross term is unbiased because ψ is real."))
-    add(P1("The change is one line of code and mirrors the unbiased estimator of the maximum mean discrepancy "
-           "[@gretton], an instance of Hoeffding's U-statistics [@hoeffding]."))
+    add(P1("LeJEPA lists U-statistic debiasing as an alternative that it does not explore [@lejepa]; "
+           "Proposition 4 makes it explicit. The change is one line of code and mirrors the unbiased estimator "
+           "of the maximum mean discrepancy [@gretton], an instance of Hoeffding's U-statistics [@hoeffding]."))
 
     # ---- 4 Setup
     add(H1("Experimental Setup"))
@@ -565,8 +588,8 @@ def body():
               "validation split and the model refit on all 50k images. kNN uses *k* = 20 with "
               "temperature-weighted cosine votes [@dino] or Euclidean majority votes; the kernel probe is a "
               "Nadaraya–Watson classifier with a validated bandwidth. As diagnostics we report the effective "
-              "rank of the covariance and, after whitening, the EP distance and the excess kurtosis along 512 random "
-              "directions."))
+              "rank of the covariance and, after whitening, the EP distance and the absolute excess kurtosis "
+              "averaged over 1024 random directions of the test features."))
     add(RUNIN("Statistics and compute.",
               "The main comparison uses three seeds; we report mean ± standard deviation and paired "
               "*t*-tests across seeds (two degrees of freedom). All runs used free NVIDIA T4 GPUs on Kaggle and "
@@ -575,68 +598,32 @@ def body():
 
     # ---- 5 Results
     add(H1("Results"))
-    add(P1("We report the hypotheses in order of how directly they test the theory of Sect. 3: H3 and H1 check "
-           "Propositions 1–4, while H2 and H4 are purely empirical."))
-    add(H2("H3: The Minibatch Estimator Shrinks Embeddings"))
-    add(P1("We first train a linear encoder on Gaussian data with SIGReg alone (λ = 1) for 2000 steps "
-           "and two seeds. Fig. 1 (left) shows that the V-statistic drives the embedding standard deviation to "
-           "1 − 1/*n* within 0.006 at every *n* from 4 to 256, while the U-statistic stays at "
-           "1.000 ± 0.005. Adding the invariance term (a linear LeJEPA with noisy views, Fig. 1 "
-           "right) separates two sources of shrinkage: the estimator bias, which scales as 1/*n* and is removed by "
-           "the U-statistic, and the pull of the invariance term (0.5–4% depending on λ, largest at "
-           "λ = 0.02), which the U-statistic does not remove."))
-    add(FIGURE("h3_toy.png", 4.55))
-    add(CAPTION("Figure", "Embedding standard deviation after training a linear encoder. Left: SIGReg only; the "
-                          "V-statistic follows Proposition 3 (dotted, 1 − 1/*n*) and the U-statistic "
-                          "is unbiased. Right: with the invariance term, for three values of λ. Mean of two "
-                          "seeds."))
-    add(P1("On CIFAR-10 we change only the sample size of the estimator: the optimization batch stays at 256, and "
-           "SIGReg is computed on disjoint chunks of size *n*, averaged and multiplied by the full batch size. The "
-           "number of steps, the gradient noise of the invariance term and the population weight of SIGReg are "
-           "unchanged; only the *B*(*P*)/*n* term of Eq. 3 varies. Table 1 shows that the U-statistic is "
-           "never worse and helps most at small *n* (+0.9 ± 0.4 linear points over three seeds at "
-           "*n* = 16, +1.4 at *n* = 8), with no difference at *n* = 256. Small chunks, "
-           "however, hurt far more than the bias explains: linear accuracy falls from "
-           "*n* = 256 to *n* = 8 by 16.9 points for V and 15.7 for U. The bias is real, but at small *n* the "
-           "variance of the estimate dominates. At the batch size of 256 used elsewhere in this paper the bias is "
-           "only 0.4%, but it matters when SIGReg is computed per device on small shards, where the U-statistic is "
-           "a free fix. (Our U implementation was 10% slower per epoch, 57 vs. 52 s; this is overhead of our "
-           "code, not a change in complexity.)"))
-    add(CAPTION("Table", "SIGReg sample-size ablation on CIFAR-10 (50 epochs, λ = 0.05, batch 256). "
-                         "Backbone linear / kNN-cosine accuracy (%) and the SIGReg term at the end of training. "
-                         "*n* = 16: three seeds; other rows: one seed (run-to-run noise ≈ 0.1 "
-                         "points)."))
-    add(TABLE([["Chunk size *n*", "V-statistic", "U-statistic", "SIGReg term (V / U)"]],
-              [["8", "66.2 / 58.9", "**67.6 / 60.6**", "32.1 / 0.35"],
-               ["16", "71.3 / 64.5", "**72.1 / 65.6**", "16.6 / 0.15"],
-               ["32", "75.4 / 70.4", "75.4 / **70.9**", "8.35 / 0.01"],
-               ["64", "77.8 / 74.1", "**78.7 / 74.5**", "4.08 / −0.11"],
-               ["256 (full batch)", "83.1 / 80.7", "83.3 / 80.7", "0.77 / −0.28"]],
-              [1500, 1600, 1600, 2000]))
-
+    add(P1("We first report H1 and H3, which test the theory of Sect. 3 (Propositions 1–2 and 3–4), and "
+           "then H2 and H4, which are purely empirical."))
     add(H2("H1: Isotropy Is a Few-Shot Prior, Not an Optimality Condition"))
-    add(P1("We draw *z* ~ \U0001d4a9(0, *I*_{64}) and rescale it to *z*′ = "
-           "diag(√ℓ) *z* with ℓ_{k} ∝ *k*^{−γ} and fixed trace, so "
-           "γ = 0 is isotropic and larger γ is more anisotropic. Targets are linear in *z* with "
-           "noise level 0.5 and a coefficient vector that is isotropic, or supported on the 8 highest- or 8 "
-           "lowest-variance axes. Fig. 2 shows the exact excess risk of ridge regression over 300 repetitions. "
-           "Without regularization the risk is identical for every γ once *n* > *K* "
-           "(Proposition 1). With a tuned penalty the ranking follows the task prior (Proposition 2): isotropy is "
-           "best for the isotropic prior; anisotropy lowers the risk 4.5-fold at *n* = 32 "
-           "(0.64 → 0.14) when the signal is on high-variance axes and raises it "
-           "(0.65 → 1.00) when it is on low-variance axes, LeJEPA's worst case. All differences "
-           "shrink as *n* grows."))
+    add(P1("We draw *z* ~ \U0001d4a9(0, *I*_{64}) and rescale it to *z*′ = diag(√ℓ) *z* "
+           "with ℓ_{k} ∝ *k*^{−γ} and fixed trace, so γ = 0 is isotropic and larger γ is more "
+           "anisotropic. Targets are linear in *z*, with a unit-norm coefficient vector that is isotropic or "
+           "supported on the 8 highest- or 8 lowest-variance axes, and noise standard deviation 0.5. "
+           "Fig. §fig:h1 shows the exact excess risk of ridge regression averaged over 300 repetitions, "
+           "with the penalty either set to the best of 37 values for each point (an oracle) or taken to zero. "
+           "Without regularization the risk is identical for every γ once *n* > *K* (Proposition 1). "
+           "With a tuned penalty the ranking follows the task prior (Proposition 2): isotropy is best for the "
+           "isotropic prior; anisotropy lowers the risk 4.5-fold at *n* = 32 (0.64 → 0.14) when "
+           "the signal is on high-variance axes and raises it (0.65 → 1.00, the risk of predicting zero) "
+           "when it is on low-variance axes, LeJEPA's worst case. All differences shrink as *n* grows."))
     add(FIGURE("h1_compact.png", 4.75))
     add(CAPTION("Figure", "Excess risk of ridge regression on rescaled copies of the same features "
-                          "(*K* = 64; γ = 0 is isotropic). Solid: penalty tuned per point; "
-                          "dashed: penalty → 0."))
-    add(P1("We apply the same spectral transform to the frozen backbone features of the six 100-epoch models (EP and "
-           "2M, three seeds each): with Σ = *U*Λ*U*^{⊤}, the features become "
-           "*U*Λ^{(γ−1)/2}*U*^{⊤}*h*, so γ = 1 keeps the original spectrum and "
-           "γ = 0 whitens it. A ridge classifier with leave-one-out penalty selection is trained on "
-           "1 or 10 labelled images per class (ten random draws) or on all 50k. Table 2 confirms "
-           "Proposition 1 with full labels: accuracy is constant in γ to within 0.1 points. With few labels, "
-           "whitening is harmful: 1-shot accuracy falls from 53% to 20% and 10-shot from 76% to 39%."))
+                          "(*K* = 64; γ = 0 is isotropic; mean of 300 repetitions). Solid: best penalty "
+                          "on the grid; dashed: penalty → 0.", "h1"))
+    add(P1("We apply the same spectral transform to the frozen backbone features of the six 100-epoch models "
+           "(EP and 2M, three seeds each): with Σ = *U*Λ*U*^{⊤}, the centred features become "
+           "*c*_{γ}*U*Λ^{(γ−1)/2}*U*^{⊤}(*h* − μ), where *c*_{γ} keeps the average variance "
+           "at one, so γ = 1 keeps the original spectrum and γ = 0 whitens it. A ridge classifier "
+           "with leave-one-out penalty selection is trained on 1 or 10 labelled images per class (ten random "
+           "draws) or on all 50k. Table §tab:h1 confirms Proposition 1 with full labels: accuracy is "
+           "constant in γ to within 0.1 points. With few labels, whitening is harmful: for EP, 1-shot "
+           "accuracy falls from 52.7% to 20.2% and 10-shot accuracy from 75.5% to 39.1%; 2M behaves the same."))
     add(P("The spectrum explains why. In every model the top 5% of principal components (26 of 512) contain "
           "98.0–98.7% of the between-class scatter, and the per-component Fisher ratio has Spearman correlation "
           "0.87–0.89 with the eigenvalue. The labels live on a few high-variance directions, which is the "
@@ -645,28 +632,68 @@ def body():
           "advantage over 2M (3.1 points at γ = 1, 5.3 at γ = 2) disappears at "
           "γ = 0, so it is carried by the spectral structure the network learned."))
     add(CAPTION("Table", "Ridge-probe accuracy (%) of backbone features after the spectral transform "
-                         "λ_{k} → λ_{k}^{γ} (γ = 1: original, "
-                         "γ = 0: whitened). Mean over three seeds; standard deviations ≤ 0.6."))
-    add(TABLE([["", ("EP", 3), ("2M", 3)],
-               ["γ", "1-shot", "10-shot", "all", "1-shot", "10-shot", "all"]],
-              [["0 (whitened)", "20.2", "39.1", "86.2", "20.1", "38.2", "84.1"],
-               ["0.5", "41.4", "71.4", "86.1", "40.7", "68.7", "84.0"],
-               ["1 (original)", "52.7", "75.5", "86.1", "49.6", "75.6", "84.0"],
-               ["2", "**55.4**", "**78.8**", "86.1", "**50.1**", "**76.5**", "84.1"]],
-              [1450, 900, 900, 900, 900, 900, 900]))
+                         "λ_{k} → λ_{k}^{γ} (γ = 1: original, γ = 0: whitened). Mean over "
+                         "three seeds; standard deviations ≤ 0.6.", "h1"))
+    add(TABLE([["", ("EP", 3, True), "", ("2M", 3, True)],
+               ["γ", "1-shot", "10-shot", "all", "", "1-shot", "10-shot", "all"]],
+              [["0 (whitened)", "20.2", "39.1", "86.2", "", "20.1", "38.2", "84.1"],
+               ["0.5", "41.4", "71.4", "86.1", "", "40.7", "68.7", "84.0"],
+               ["1 (original)", "52.7", "75.5", "86.1", "", "49.6", "75.6", "84.0"],
+               ["2", "**55.4**", "**78.8**", "86.1", "", "**50.1**", "**76.5**", "84.1"]],
+              [1450, 860, 860, 860, 140, 860, 860, 860]))
+
+    add(H2("H3: The Minibatch Estimator Shrinks Embeddings"))
+    add(P1("We first train a linear encoder on Gaussian data with SIGReg alone (λ = 1) for 2000 steps "
+           "and two seeds. Fig. §fig:h3 (left) shows that the V-statistic drives the embedding standard "
+           "deviation to 1 − 1/*n* within 0.006 at every *n* from 4 to 256, while the U-statistic stays "
+           "at 1.000 ± 0.005. Adding the invariance term (a linear LeJEPA with noisy views, "
+           "Fig. §fig:h3, right) separates two sources of shrinkage: the estimator bias, which scales as "
+           "1/*n* and is removed by the U-statistic, and the pull of the invariance term (0.5–4% depending "
+           "on λ, largest at λ = 0.02), which the U-statistic does not remove."))
+    add(FIGURE("h3_toy.png", 4.55))
+    add(CAPTION("Figure", "Embedding standard deviation after training a linear encoder. Left: SIGReg only; "
+                          "the V-statistic follows Proposition 3 (dotted, 1 − 1/*n*) and the U-statistic "
+                          "is unbiased. Right: with the invariance term, for three values of λ. Mean of two "
+                          "seeds.", "h3"))
+    add(P1("On CIFAR-10 we change only the sample size of the estimator: the optimization batch stays at 256, "
+           "and SIGReg is computed on disjoint chunks of size *n*, averaged and multiplied by the full batch "
+           "size. The number of steps, the invariance term and the population weight of SIGReg are unchanged; "
+           "only the bias *B*(*P*)/*n* of Eq. (3) and the variance of the estimate change. "
+           "Table §tab:h3 shows that the U-statistic is "
+           "never worse: it gains 0 to 1.4 linear points for *n* ≤ 64 and ties at *n* = 256. At "
+           "*n* = 16 it is ahead on each of three seeds (+0.5, +0.5 and +1.6 points; mean +0.9, paired "
+           "*p* = 0.13), a consistent but not significant gain. Small chunks, however, hurt far more "
+           "than the bias explains: linear accuracy falls from *n* = 256 to *n* = 8 by 16.9 points "
+           "for V and 15.7 for U. Since the unbiased estimator loses almost as much, most of this loss comes "
+           "from the variance of an estimate comparing only *n*(*n* − 1)/2 pairs per chunk, not "
+           "from its bias. At our batch size of 256 the predicted shrinkage is only 0.4%, but it matters "
+           "when SIGReg is computed per device on small shards, where the U-statistic is a free fix (our "
+           "implementation was 10% slower per epoch, 57 vs. 52 s, an overhead of our code)."))
+    add(CAPTION("Table", "SIGReg sample-size ablation on CIFAR-10 (50 epochs, λ = 0.05, batch 256): "
+                         "backbone accuracy (%) and final SIGReg term. *n* = 16: mean of three seeds "
+                         "(sd 0.2 for V, 0.5 for U); other rows: one seed. Bold: U ahead by more than 0.2.",
+                "h3"))
+    add(TABLE([["", ("V-statistic", 2, True), "", ("U-statistic", 2, True), "", ("SIGReg term", 2, True)],
+               ["Chunk size *n*", "linear", "kNN", "", "linear", "kNN", "", "V", "U"]],
+              [["8", "66.2", "58.9", "", "**67.6**", "**60.6**", "", "32.1", "0.35"],
+               ["16", "71.2", "64.5", "", "**72.1**", "**65.6**", "", "16.6", "0.15"],
+               ["32", "75.4", "70.4", "", "75.4", "**70.9**", "", "8.35", "0.01"],
+               ["64", "77.8", "74.1", "", "**78.7**", "**74.5**", "", "4.08", "−0.11"],
+               ["256 (full batch)", "83.1", "80.7", "", "83.3", "80.7", "", "0.77", "−0.28"]],
+              [1500, 760, 760, 140, 760, 760, 140, 760, 760]))
 
     add(H2("H2: Matching the Full Distribution Helps, but Not through Its Shape"))
-    add(P1("Table 3 compares EP with the two-moment test 2M after 100 epochs. EP is better on every probe and "
+    add(P1("Table §tab:h2 compares EP with the two-moment test 2M after 100 epochs. EP is better on every probe and "
            "every seed: by 1.8 points with the linear probe, 2.0–2.4 points with the kNN and kernel probes on "
            "the backbone, and 2.8–3.6 points on the projector, where SIGReg acts directly (all "
            "*p* ≤ 0.007). The 2M projector matches the first two moments but is clearly "
            "non-Gaussian (|excess kurtosis| 2.34 vs. 0.33), and the EP backbone has a higher effective rank "
            "(101.9 vs. 87.9). CIFAR-100 (one seed) gives the same ordering with larger gaps: +2.2 linear, +3.2 kNN "
-           "and +5.9 projector-linear points. We had predicted that the two tests would tie on linear probes and "
-           "differ only on local probes; this is wrong, since EP also wins on the linear probe."))
+           "and +5.9 projector-linear points. This contradicts our prediction that the two tests would differ "
+           "only on local probes."))
     add(CAPTION("Table", "EP vs. 2M on CIFAR-10 (ResNet-18, 100 epochs, λ = 0.02). Accuracy in % "
                          "(mean ± sd over three seeds); Δ and *p* from paired *t*-tests across "
-                         "seeds."))
+                         "seeds.", "h2"))
     add(TABLE([["", "EP", "2M", "Δ", "*p*"]],
               [["Backbone, linear", "**87.28 ± 0.32**", "85.50 ± 0.17", "+1.78", ".007"],
                ["Backbone, kNN (cosine)", "**86.53 ± 0.16**", "84.11 ± 0.11", "+2.41",
@@ -677,16 +704,16 @@ def body():
                ["Projector, kNN (cosine)", "**84.59 ± 0.23**", "81.04 ± 0.09", "+3.55",
                 ".001"],
                ["Backbone effective rank", "101.9 ± 0.9", "87.9 ± 1.2", "+13.9", ".002"],
-               ["Projector |excess kurtosis|", "0.33", "2.34 ± 0.23", "", ""]],
+               ["Projector |excess kurtosis|", "0.33 ± 0.00", "2.34 ± 0.23", "−2.00", ".004"]],
               [2300, 1450, 1450, 800, 700]))
     add(P1T("Matching more moments does not help either. At 50 epochs and the same λ, EJB, which also matches "
            "skewness and kurtosis, produces the most Gaussian projector of the three tests but the worst features "
-           "(Table 4), with a lower effective rank and a slower online probe from the start (55% vs. about 68% "
+           "(Table §tab:h2ejb), with a lower effective rank and a slower online probe from the start (55% vs. about 68% "
            "at epoch 10). This agrees with LeJEPA's argument that moment-based tests have unstable gradients (its "
            "Theorems 3–4), and it already suggests that the Gaussianity of the final embedding does not predict "
            "accuracy."))
     add(CAPTION("Table", "Three univariate tests at equal budget (CIFAR-10, 50 epochs, λ = 0.02, one "
-                         "seed). Accuracy in %."))
+                         "seed). Accuracy in %.", "h2ejb"))
     add(TABLE([["", "EP", "2M", "EJB"]],
               [["Backbone, linear / kNN (cosine)", "**84.4 / 82.7**", "82.9 / 80.7", "78.1 / 75.3"],
                ["Projector, linear / kNN (cosine)", "**80.5 / 80.2**", "78.5 / 78.2", "72.6 / 74.6"],
@@ -703,41 +730,45 @@ def body():
            "more than the linear probe."))
     add(FIGURE("h2b_proj.png", 4.55))
     add(CAPTION("Figure", "Post-hoc change of Gaussianity at fixed covariance on the projector (mean ± sd "
-                          "over three seeds). The x-axis is the EP distance of the whitened features; left is more "
-                          "Gaussian. Filled markers: original features."))
-    add(P1("Fig. 3 rejects both predictions. RBIG10 makes the 2M projector about as Gaussian as EP's (|excess "
-           "kurtosis| 1.85 → 0.41, EP distance 0.011 → 0.002) but raises its kNN "
-           "accuracy by only 0.25 points (81.04 → 81.29), less than 10% of the 3.5-point gap. Strong "
-           "de-Gaussianization (pow3) hurts the *linear* probe more than kNN (EP: −3.0 vs. −1.5 points). "
-           "EP features made less Gaussian than the original 2M features (pow2, |excess kurtosis| 0.89) still beat "
-           "them by 2.9 kNN points. Together with the EJB result, this indicates that EP's advantage lies in the "
-           "features the network learns when EP is the training signal, not in the Gaussian shape of the final "
-           "embedding. On the 512-d backbone, RBIG also destroys kNN accuracy (86.5 → 76.6) by mixing "
-           "near-null directions into the neighbourhood structure; raising the eigenvalue floor of the whitening "
-           "step from 10^{−5} to 10^{−2} recovers most of it (82.1), so we draw conclusions from the "
-           "projector only."))
+                          "over three seeds). The x-axis is the EP distance of the whitened features; left is "
+                          "more Gaussian. Filled markers: original features.", "h2b"))
+    add(P1("Fig. §fig:h2b rejects both predictions. RBIG10 makes the 2M projector nearly as Gaussian as EP's "
+           "(|excess kurtosis| 1.8 → 0.4 vs. 0.3, measured on the training features used to fit the "
+           "transforms rather than on the test features of Table §tab:h2), but it raises the kNN accuracy "
+           "by only 0.25 points (81.04 → 81.29), less than 10% of the 3.6-point gap. Strong "
+           "de-Gaussianization (pow3) hurts the *linear* probe more than kNN (EP: −3.0 vs. −1.5 points; "
+           "2M: −3.8 vs. −1.3). EP features de-Gaussianized to the level of the original 2M features "
+           "(pow3: the same EP distance, 0.011, and a higher |excess kurtosis|, 2.5 vs. 1.8) still lead them "
+           "by 2.0 kNN points and match them on the linear probe (81.6 vs. 81.8) despite the linear cost "
+           "of pow3. With the EJB result, this indicates that EP's advantage lies in the features "
+           "the network learns when EP is the training signal, not in the Gaussian shape of the final "
+           "embedding. On the 512-d backbone, RBIG also costs 10 kNN points (86.5 → 76.6) because it "
+           "mixes near-null directions into the neighbourhood structure; raising the eigenvalue floor of the "
+           "whitening step from 10^{−5} to 10^{−2} recovers more than half of this loss "
+           "(76.1 → 82.1 for RBIG3 on one seed), so we rely on the projector."))
 
     add(H2("H4: The Loss Predicts Accuracy Only within a Configuration"))
     add(P1("We pool the training loss and the online-probe accuracy of all CIFAR-10 runs at every evaluated epoch "
-           "(35 runs, Fig. 4). For the 12 EP runs with the full-batch V-statistic (72 checkpoints), Spearman's "
+           "(35 runs, Fig. §fig:h4). For the 12 EP runs with the full-batch V-statistic (72 checkpoints), Spearman's "
            "ρ between loss and accuracy is −0.94, and −0.985 after dividing the loss by "
-           "λ^{α} with α = 0.25, close to LeJEPA's report (ρ ≈ 0.99 with "
+           "λ^{α} with α = 0.25, close to LeJEPA's report (|ρ| ≈ 0.99 with "
            "α ≈ 0.4). For 2M, ρ goes from −0.98 to −0.99 (α = 0.15). "
            "We had predicted that the number of epochs drives most of this correlation. It does not: within a fixed "
            "epoch, ρ is still −0.83 over all EP runs, close to the pooled −0.85."))
     add(FIGURE("h4_compact.png", 4.75))
     add(CAPTION("Figure", "Training loss vs. accuracy on CIFAR-10. (a) All EP checkpoints, coloured by λ "
-                          "(marker size: epoch). (b) Final 50-epoch runs; circles: full-batch V-statistic, triangles: "
-                          "chunked V or U. (c) −ρ between loss/λ^{α} and accuracy as a function "
-                          "of α; dotted: within a fixed epoch."))
+                          "(marker size: epoch). (b) Final 50-epoch runs; circles: full-batch V-statistic, "
+                          "triangles: chunked V or U. (c) −ρ between loss/λ^{α} and accuracy as a "
+                          "function of α; dotted: mean within a fixed epoch over all EP runs "
+                          "(α = 0).", "h4"))
     add(P1("The correlation breaks in three places. (i) *Changing the estimator.* With the V-statistic on chunks of "
-           "size *n*, the final SIGReg term is about 260/*n* (Table 1), the *B*(*P*)/*n* bias of Eq. 3 "
+           "size *n*, the final SIGReg term is about 260/*n* (Table §tab:h3), the *B*(*P*)/*n* bias of Eq. (3) "
            "scaled by the batch size, whereas with the U-statistic it is about 0. At *n* = 16 both reach "
            "71–72% accuracy, but their total losses are 0.9 and 0.1. (ii) *λ = 0.* The loss is "
            "about 10^{−6}, the lowest of all runs, while the collapsed encoder reaches 40%. (iii) *Changing the "
            "dataset.* Adding the two CIFAR-100 runs (56–59% accuracy at similar losses) lowers the full-batch "
-           "|ρ| from 0.94 to 0.67; we found this case by accident, through a bug in our own analysis script "
-           "that pooled both datasets. The LeJEPA loss is thus a good model-selection signal when the estimator and "
+           "|ρ| from 0.94 to 0.67; we first noticed this when an early version of our analysis "
+           "pooled the two datasets. The LeJEPA loss is thus a good model-selection signal when the estimator and "
            "the dataset are fixed and λ > 0, but not an absolute measure of representation quality."))
 
     # ---- 6 Discussion
@@ -747,16 +778,16 @@ def body():
            "four-moment matching at equal budget, and the loss is a useful selection criterion within a "
            "configuration. As a description of the learned geometry it is misleading: the useful backbone features "
            "are strongly anisotropic (H1), changing the Gaussianity of the embedding after training barely moves "
-           "accuracy (H2), and the most Gaussian embedding in our study, from EJB, is the worst. One explanation "
-           "consistent with the higher effective rank of EP features is that EP provides better-conditioned "
-           "gradients that spread information over more directions during training; we did not test this directly. "
-           "The estimator also matters more than LeJEPA acknowledges (H3): the V-statistic bias is exactly 1/*n* in "
-           "the standard deviation, it is visible in the loss, and it makes losses incomparable across sample sizes "
-           "(H4)."))
+           "accuracy (H2), and the most Gaussian embedding, from EJB, is the worst. One explanation, "
+           "consistent with the higher effective rank of EP backbones after 100 epochs (Table §tab:h2; not yet at 50 "
+           "epochs, Table §tab:h2ejb), is that EP provides better-conditioned gradients "
+           "that spread information over more directions during training; we did not test this. The "
+           "estimator also deserves more attention than LeJEPA gives it (H3): the V-statistic shrinks the "
+           "standard deviation by 1/*n* to first order, and the bias shows in the loss and makes losses "
+           "incomparable across sample sizes (H4), although it changes accuracy by at most one point."))
     add(P("Our study has several limitations. The scale is small: ResNet-18 on 32×32 CIFAR images for at most "
-          "100 epochs, while LeJEPA is evaluated with vision transformers on ImageNet, and we did not run a vision "
-          "transformer. The EP vs. 2M comparison uses three seeds, enough for the paired tests above but not for "
-          "small effects; CIFAR-100 and EJB use one seed, and EJB only 50 epochs. The chunk ablation of H3 used "
+          "100 epochs, while LeJEPA is evaluated with vision transformers on ImageNet. The EP vs. 2M comparison uses three seeds, enough for the paired tests above but not for "
+          "small effects; CIFAR-100 and EJB use one seed, and EJB only 50 epochs. The chunk ablation of H3 has three seeds only at *n* = 16 and used "
           "LeJEPA's default λ = 0.05 rather than our selected 0.02. H2b is a post-hoc intervention and "
           "cannot replace a training experiment that changes only the Gaussianity of the target; on the backbone, "
           "the transform itself damages the neighbourhood structure. Finally, the H4 cells with fixed λ and "
@@ -764,16 +795,15 @@ def body():
 
     # ---- 7 Conclusion
     add(H1("Conclusion"))
-    add(P1("We audited the isotropic Gaussian prior of LeJEPA at small scale. For LeJEPA's weight function, the "
-           "minibatch V-statistic of SIGReg shrinks the embedding standard deviation by exactly 1/*n*, and an "
+    add(P1("We audited LeJEPA's isotropic Gaussian prior at small scale. For LeJEPA's weight function, "
+           "SIGReg's minibatch V-statistic shrinks the embedding standard deviation by 1/*n* to first order, and an "
            "unbiased U-statistic removes this bias at no asymptotic cost. Isotropy is not optimal for linear probes "
            "in general: it is a prior, and on real features it hurts few-shot accuracy. Full-distribution matching "
            "outperforms moment matching, but post-hoc Gaussianization does not reproduce its advantage. The loss "
-           "tracks accuracy only within a fixed estimator, dataset and λ > 0. In practice, this "
-           "suggests keeping EP, using the U-statistic when SIGReg is computed on small shards, and comparing losses "
-           "only within one configuration. Future work should repeat these tests with vision transformers on "
-           "ImageNet, and test directly whether EP's advantage comes from better-conditioned gradients during "
-           "training."))
+           "tracks accuracy only within a fixed estimator, dataset and λ > 0. In practice, we "
+           "suggest keeping EP, using the U-statistic when SIGReg is computed on small shards, and comparing losses "
+           "only within a configuration. Future work should repeat these tests with vision transformers on "
+           "ImageNet and test whether EP's advantage comes from better-conditioned gradients."))
 
     add('<w:p><w:pPr><w:pStyle w:val="acknowlegments"/></w:pPr>' + run("Acknowledgments.", rstyle="heading3") +
         run(" Experiments used the free GPU tiers of Kaggle and Google Colab.") + "</w:p>")
