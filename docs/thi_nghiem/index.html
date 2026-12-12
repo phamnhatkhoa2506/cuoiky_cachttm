@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Giải thích thí nghiệm LeJEPA</title>
-<meta name="claude:search" content="Trang giải thích bốn thí nghiệm trong bài thuyết trình về LeJEPA: hai mô phỏng và hai thí nghiệm trên CIFAR-10. Với mỗi thí nghiệm, trang nêu câu hỏi, vì sao thiết kế như vậy, các bước làm, đại lượng đo và cách đọc biểu đồ, kèm bảng số và hạn chế. Có thanh trượt minh họa phép kéo méo phổ gamma.">
+<meta name="claude:search" content="Trang giải thích bốn thí nghiệm trong bài thuyết trình về LeJEPA: hai mô phỏng và hai thí nghiệm trên CIFAR-10. Với mỗi thí nghiệm, trang nêu câu hỏi, vì sao thiết kế như vậy, các bước làm, đại lượng đo và cách đọc biểu đồ, kèm công thức đo, bảng số và hạn chế. Có thanh trượt minh họa phép kéo méo phổ gamma.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
@@ -114,7 +114,17 @@ footer{padding:24px max(5vw,16px);color:var(--mut);font-size:14px}
 @media(max-width:600px){table{font-size:13px}.def{grid-template-columns:minmax(0,1fr)}.def dd{border-top:0;padding-top:0}.map a{min-height:0}
 .stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){.spec span{transition:none}}
+.fx{background:var(--pan);border-radius:12px;padding:16px clamp(14px,2.4vw,24px);margin:20px 0}
+.fx h3{margin:0 0 4px}
+.fx>p{font-size:15px;color:var(--mut)}
+.fx ol{margin:0;padding-left:22px}
+.fx li{padding:8px 0;border-top:1px solid var(--rule)}
+.fx li:first-child{border-top:0}
+.fx li>b{display:block}
+.fx .katex-display{margin:8px 0;overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.fx small{display:block;color:var(--mut);font-size:14.5px}
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -132,7 +142,7 @@ footer{padding:24px max(5vw,16px);color:var(--mut);font-size:14px}
     <a href="#h1cifar"><i>Slide 14</i><b class="c-or">52,7 → 20,2</b><small>độ chính xác 1-shot khi ép tròn; đủ nhãn thì vẫn 86%</small></a>
     <span class="r">H3</span>
     <a href="#h3sim"><i>Slide 15</i><b class="c-bl">≤ 0,006</b><small>V lệch khỏi dự đoán 1 − 1/n; U giữ ở 1,000 ± 0,005</small></a>
-    <a href="#h3cifar"><i>Slide 16</i><b class="c-bl">+1,4 điểm</b><small>U hơn V ở n = 8; cả hai mất 17 điểm khi n nhỏ</small></a>
+    <a href="#h3cifar"><i>Slide 16</i><b class="c-bl">+1,4 điểm</b><small>U hơn V ở n = 8; cả hai mất 16–17 điểm khi n nhỏ</small></a>
   </div>
 </div>
 </header>
@@ -213,11 +223,28 @@ footer{padding:24px max(5vw,16px);color:var(--mut);font-size:14px}
         <li>Fit ridge với 37 mức phạt λ từ 10⁻⁶ đến 10³, rồi tính sai số cho từng mức.</li>
         <li>Lặp 300 lần, lấy trung bình, rồi vẽ hai đường: phạt tối ưu và phạt → 0.</li>
       </ol>
-      <div class="box">
-        <h4>Đo cái gì: excess risk</h4>
-        <p>risk = E<sub>x</sub>[(xᵀb̂ − xᵀb)²] = (b̂ − b)ᵀ Cov(x) (b̂ − b): bình phương độ lệch trung bình giữa dự đoán của mô hình và dự đoán đúng trên vô số mẫu mới. Phần nhiễu không tránh được đã bị trừ đi. Vì ‖β‖ = 1, <b>risk = 1</b> nghĩa là tệ ngang việc luôn đoán 0. <b>risk = 0,14</b> nghĩa là chỉ bỏ sót 14% tín hiệu.</p>
-      </div>
     </div>
+  </div>
+
+  <div class="fx">
+    <h3>Công thức đo</h3>
+    <p>Ký hiệu: K = 64 chiều, n = 32 mẫu, Z là ma trận n × K các mẫu z, β là hệ số đúng với ‖β‖ = 1.</p>
+    <ol>
+      <li><b>Phổ và đặc trưng bị kéo méo</b>
+        $$\ell_k=\frac{k^{-\gamma}}{\frac1K\sum_{j=1}^{K}j^{-\gamma}},\qquad F=Z\,\mathrm{diag}\big(\sqrt{\ell}\big),\qquad b=\mathrm{diag}(\ell)^{-1/2}\beta$$
+        <small>Chia cho trung bình để tổng phương sai không đổi theo γ. Vì \(Fb=Z\beta\), hàm cần học giữ nguyên.</small></li>
+      <li><b>Ridge với mức phạt λ</b>
+        $$\hat b_\lambda=\big(F^\top F+n\lambda I\big)^{-1}F^\top y$$</li>
+      <li><b>Excess risk của một lần lặp</b>
+        $$R_\lambda=\mathbb E_x\Big[\big(x^\top\hat b_\lambda-x^\top b\big)^2\Big]=\big(\hat b_\lambda-b\big)^\top\mathrm{diag}(\ell)\,\big(\hat b_\lambda-b\big)$$
+        <small>Đặc trưng mới x có hiệp phương sai \(\mathrm{diag}(\ell)\), nên kỳ vọng tính đúng bằng công thức, không cần tập kiểm tra.</small></li>
+      <li><b>Trung bình 300 lần lặp và hai đường trên hình</b>
+        $$\bar R_\lambda(\gamma)=\frac{1}{300}\sum_{r=1}^{300}R^{(r)}_\lambda,\qquad R_{\text{tối ưu}}(\gamma)=\min_{\lambda}\bar R_\lambda(\gamma),\qquad R_{\to 0}(\gamma)=\bar R_{10^{-6}}(\gamma)$$
+        <small>λ chạy qua 37 giá trị cách đều theo log, từ 10⁻⁶ đến 10³.</small></li>
+      <li><b>Mốc để đọc con số</b>
+        $$\hat b=0\ \Rightarrow\ R=b^\top\mathrm{diag}(\ell)\,b=\|\beta\|^2=1,\qquad \frac{0{,}643}{0{,}141}\approx 4{,}5$$
+        <small>Vì vậy R = 1 nghĩa là không học được gì, và "4,5 lần" là tỉ số sai số giữa γ = 0 và γ = 2 ở panel trái.</small></li>
+    </ol>
   </div>
 
   <div class="wid" aria-label="Minh họa phép kéo méo phổ">
@@ -295,6 +322,31 @@ footer{padding:24px max(5vw,16px);color:var(--mut);font-size:14px}
     </div>
   </div>
 
+  <div class="fx">
+    <h3>Công thức đo</h3>
+    <p>Ký hiệu: h là đặc trưng backbone 512 chiều, N = 50 000 ảnh huấn luyện, C = 10 lớp.</p>
+    <ol>
+      <li><b>Phép biến đổi phổ, ước lượng trên ảnh huấn luyện không nhãn</b>
+        $$\hat\Sigma=\frac1N\sum_{i=1}^{N}(h_i-\mu)(h_i-\mu)^\top=U\Lambda U^\top,\qquad T_\gamma(h)=c_\gamma\,\Lambda^{(\gamma-1)/2}\,U^\top(h-\mu),\qquad c_\gamma=\Big(\frac1r\sum_{k=1}^{r}\lambda_k^{\gamma}\Big)^{-1/2}$$
+        <small>Phổ mới là \(c_\gamma^2\lambda_k^\gamma\), phương sai trung bình mỗi chiều bằng 1; r là số chiều có trị riêng khác 0. Code bỏ phép xoay U ở ngoài cùng vì ridge không đổi khi xoay.</small></li>
+      <li><b>Ridge classifier trên nhãn one-hot</b>
+        $$\hat W_\lambda=\big(X^\top X+n\lambda I\big)^{-1}X^\top\big(Y-\bar Y\big),\qquad \hat y(x)=\arg\max_{c}\big(x^\top\hat W_\lambda+\bar Y\big)_c$$
+        <small>X là n × r đặc trưng đã biến đổi của các ảnh có nhãn (n = 10, 100 hoặc 50 000), Y là ma trận one-hot n × 10.</small></li>
+      <li><b>Chọn λ bằng leave-one-out, không nhìn tập kiểm tra</b>
+        $$\mathrm{LOO}(\lambda)=\frac1n\sum_{i=1}^{n}\Big\|\frac{Y_i-\hat Y_i}{1-H_{ii}}\Big\|^2,\qquad H=X\big(X^\top X+n\lambda I\big)^{-1}X^\top+\tfrac1n\mathbf 1\mathbf 1^\top,\qquad \lambda^\star=\arg\min_\lambda\mathrm{LOO}(\lambda)$$
+        <small>Công thức dạng đóng: tương đương bỏ từng ảnh ra, fit trên phần còn lại rồi đoán ảnh đó, nhưng chỉ cần fit một lần.</small></li>
+      <li><b>Độ chính xác</b>
+        $$\mathrm{Acc}=\frac{1}{10\,000}\sum_{j=1}^{10\,000}\mathbb 1\big[\hat y(x_j)=y_j\big]$$
+        <small>Few-shot lấy trung bình trên 10 lần rút ảnh có nhãn, rồi trên 3 seed.</small></li>
+      <li><b>Nhãn nằm ở hướng nào: tán xạ giữa các lớp</b>
+        $$s_k=\sum_{c=1}^{C}p_c\,\big(u_k^\top(m_c-\mu)\big)^2,\qquad \text{tỉ lệ}(k_0)=\frac{\sum_{k\le k_0}s_k}{\sum_{k}s_k},\qquad k_0=26\ (5\%\ \text{của}\ 512)$$
+        <small>\(m_c\) là tâm lớp c, \(p_c\) là tỉ lệ ảnh của lớp, \(u_k\) là thành phần chính thứ k (xếp theo phương sai giảm dần). Kết quả: tỉ lệ(26) = 98,0–98,7%.</small></li>
+      <li><b>Hướng phương sai lớn có tách lớp tốt hơn không</b>
+        $$F_k=\frac{s_k}{\lambda_k},\qquad \rho_{\text{Spearman}}\big(\lambda_k,\ F_k\big)=0{,}87\text{–}0{,}89$$
+        <small>\(F_k\) là phần phương sai theo hướng k đến từ khác biệt giữa các lớp. Tương quan dương mạnh nghĩa là hướng càng trải rộng thì càng mang nhiều thông tin phân lớp.</small></li>
+    </ol>
+  </div>
+
   <h3>Kết quả (mô hình EP)</h3>
   <svg id="lc" role="img" aria-label="Độ chính xác theo gamma: đủ nhãn phẳng ở 86, 10-shot từ 39 lên 79, 1-shot từ 20 lên 55"></svg>
   <div class="cols">
@@ -355,6 +407,27 @@ footer{padding:24px max(5vw,16px);color:var(--mut);font-size:14px}
     </div>
   </div>
 
+  <div class="fx">
+    <h3>Công thức đo</h3>
+    <p>Ký hiệu: B = 256 mẫu mỗi bước, chia thành C = B/n nhóm; a là một hướng chiếu đơn vị, \(x_i=a^\top z_i\).</p>
+    <ol>
+      <li><b>Hàm đặc trưng mẫu trên một nhóm n điểm</b>
+        $$\hat\varphi_n(t)=\frac1n\sum_{i=1}^{n}e^{\mathrm i t x_i},\qquad \psi(t)=e^{-t^2/2},\qquad w(t)=e^{-t^2/2}$$</li>
+      <li><b>Khoảng cách Epps–Pulley, bản gốc V và bản sửa U</b>
+        $$D_V=\int w(t)\,\big|\hat\varphi_n(t)-\psi(t)\big|^2dt,\qquad D_U=\int w(t)\Big(\frac{n|\hat\varphi_n(t)|^2-1}{n-1}-2\psi(t)\,\mathrm{Re}\,\hat\varphi_n(t)+\psi(t)^2\Big)dt$$
+        <small>Tích phân tính bằng quy tắc hình thang với 17 điểm trên [0, 3], như code gốc. U chỉ thay \(|\hat\varphi_n|^2\) bằng ước lượng không chệch của nó.</small></li>
+      <li><b>SIGReg tính theo nhóm</b>
+        $$\mathrm{SIGReg}_n=B\cdot\frac{1}{M\,C}\sum_{m=1}^{M}\sum_{c=1}^{C}D\big(a_m;\ \text{nhóm }c\big)$$
+        <small>M = 256 hướng ngẫu nhiên mỗi bước. Hệ số nhân luôn là B, không phải n, nên đổi n chỉ đổi độ chệch, không đổi trọng số của SIGReg.</small></li>
+      <li><b>Vì sao dự đoán là 1 − 1/n (Mệnh đề 3)</b>
+        $$\mathbb E[D_V]=D(P)+\frac1n\int w(t)\big(1-|\varphi_P(t)|^2\big)dt,\qquad \mathbb E[D_U]=D(P)$$
+        <small>Số hạng thứ hai của V nhỏ hơn khi đám mây hẹp lại, nên tối ưu V kéo độ lệch chuẩn về \(s^\star\approx 1-1/n\) thay vì 1.</small></li>
+      <li><b>Đại lượng đo sau 2000 bước</b>
+        $$\hat s=\frac{1}{1024}\sum_{j=1}^{1024}\mathrm{sd}\big(a_j^\top z_1,\dots,a_j^\top z_{20\,000}\big),\qquad \Delta_n=\hat s_V-\Big(1-\frac1n\Big)$$
+        <small>\(a_j\) rút ngẫu nhiên trên mặt cầu đơn vị, \(z\) tính trên 20 000 mẫu mới; lấy trung bình 2 seed. Kết quả: \(\max_n|\Delta_n|=0{,}006\) và \(|\hat s_U-1|\le 0{,}005\).</small></li>
+    </ol>
+  </div>
+
   <h3>Cách đọc biểu đồ</h3>
   <div class="cols">
     <figure><div class="img"><img src="fig/h3_sim.png" alt="Độ lệch chuẩn embedding theo n: V nằm trên đường dự đoán 1 trừ 1 chia n, U giữ ở 1" width="820" height="514"></div>
@@ -404,6 +477,27 @@ footer{padding:24px max(5vw,16px);color:var(--mut);font-size:14px}
     </div>
   </div>
 
+  <div class="fx">
+    <h3>Công thức đo</h3>
+    <p>SIGReg dùng đúng công thức nhóm ở phần mô phỏng, với B = 256 và M = 512 hướng.</p>
+    <ol>
+      <li><b>Loss huấn luyện</b>
+        $$\mathcal L=(1-\lambda)\,\mathcal L_{\text{dự đoán}}+\lambda\,\mathrm{SIGReg}_n,\qquad \lambda=0{,}05,\quad n\in\{8,16,32,64,256\}$$</li>
+      <li><b>Số hạng SIGReg cuối huấn luyện: dấu vân tay 1/n</b>
+        $$\mathbb E\big[\mathrm{SIGReg}_n^{V}\big]\approx B\Big(D(P)+\frac{\bar b}{n}\Big)\approx\frac{256\,\bar b}{n},\qquad \mathbb E\big[\mathrm{SIGReg}_n^{U}\big]=B\,D(P)\approx 0$$
+        <small>Kiểm: \(n\cdot\mathrm{SIGReg}^V\) = 257, 266, 267, 261 với n = 8, 16, 32, 64, gần như hằng số. Đó là lý do ghi "≈ 260/n".</small></li>
+      <li><b>Probe tuyến tính</b>
+        $$\hat y(x)=\arg\max_{c}\big(W\tilde x+b\big)_c,\qquad \tilde x=\frac{x-\mu}{\sigma}$$
+        <small>Hồi quy logistic nhiều lớp trên đặc trưng backbone đã chuẩn hóa; weight decay chọn trên 5 000 ảnh validation, rồi fit lại trên cả 50 000 ảnh.</small></li>
+      <li><b>kNN (cosine)</b>
+        $$\hat y(x)=\arg\max_{c}\sum_{j\in\mathcal N_{20}(x)}\exp\Big(\frac{\cos(x,x_j)}{0{,}07}\Big)\,\mathbb 1[y_j=c]$$
+        <small>\(\mathcal N_{20}(x)\) là 20 ảnh huấn luyện gần x nhất theo cosine.</small></li>
+      <li><b>So sánh</b>
+        $$\Delta_n=\mathrm{Acc}_U(n)-\mathrm{Acc}_V(n),\qquad \text{mất do n nhỏ}=\mathrm{Acc}(256)-\mathrm{Acc}(8)$$
+        <small>\(\Delta_8=+1{,}4\), \(\Delta_{16}=+0{,}9\pm0{,}4\) (trung bình ± độ lệch chuẩn 3 seed), \(\Delta_{256}=+0{,}2\). Mất do n nhỏ: 16,9 điểm với V, 15,7 điểm với U.</small></li>
+    </ol>
+  </div>
+
   <div class="cols">
     <div>
       <h3>Độ chính xác probe tuyến tính (%)</h3>
@@ -422,7 +516,7 @@ footer{padding:24px max(5vw,16px);color:var(--mut);font-size:14px}
   <ul class="read">
     <li style="--k:var(--or)"><b>Dấu vân tay của độ chệch:</b> số hạng của V giảm 32,1 → 16,6 → 8,35 → 4,08 khi n = 8 → 64, đúng dạng B/n. Độ chệch có thật trên mạng thật.</li>
     <li style="--k:var(--bl)"><b>U không bao giờ tệ hơn V:</b> hơn 1,4 điểm ở n = 8, hơn 0,9 ± 0,4 ở n = 16 (3 seed), ngang nhau ở n = 256. kNN cho cùng xu hướng: 60,6 so với 58,9 ở n = 8.</li>
-    <li style="--k:var(--ink)"><b>Nhưng phương sai lấn át:</b> từ n = 256 xuống 8, cả hai bản đều mất khoảng 17 điểm (83,1 → 66,2 và 83,3 → 67,6). Sửa chệch chỉ lấy lại 1,4 điểm. Ở n nhỏ, vấn đề chính là ước lượng quá nhiễu.</li>
+    <li style="--k:var(--ink)"><b>Nhưng phương sai lấn át:</b> từ n = 256 xuống 8, V mất 16,9 điểm (83,1 → 66,2), U mất 15,7 điểm (83,3 → 67,6). Sửa chệch chỉ lấy lại 1,4 điểm. Ở n nhỏ, vấn đề chính là ước lượng quá nhiễu.</li>
     <li style="--k:var(--gr)"><b>Ý nghĩa thực tế:</b> với batch 256 như thường dùng, độ chệch chỉ khoảng 1/256 ≈ 0,4%. U đáng dùng khi tính SIGReg riêng trên từng thiết bị với nhóm nhỏ, vì đó là bản sửa miễn phí.</li>
   </ul>
   <div class="scroll">
@@ -517,5 +611,7 @@ function drawLC(){
 const ro=new ResizeObserver(drawLC);ro.observe(svg);
 }
 </script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
 </body>
 </html>

@@ -369,6 +369,36 @@ footer{color:var(--mute);font-size:14px}
       <p>Phần thực \(\mathrm{Re}\,\hat\varphi_n\) tuyến tính theo dữ liệu nên không chệch. Đưa vào EP rồi chia cho \(n\) (Theorem 6 của LeJEPA):</p>
       $$\frac{\mathbb E[\mathrm{EP}_n]}{n}=\underbrace{\int w\,|\varphi-\psi|^2dt}_{L(P)}+\frac1n\underbrace{\int w\,(1-|\varphi|^2)\,dt}_{B(P)}$$
       <p>\(B(P)\ge0\) và chỉ bằng 0 khi \(P\) dồn hết vào một điểm. Vì vậy \(B\) <b>thưởng cho sự co cụm</b>. LeJEPA coi số hạng này không đáng kể, nhưng không tính cực tiểu bị dịch đi bao nhiêu.</p>
+      <details class="more">
+        <summary>Xem chi tiết: đường chéo của ma trận cặp (slide 9)</summary>
+        <div class="in">
+          <ol>
+            <li><b>Ma trận cặp từ đâu ra.</b> Với \(\hat\varphi_n(t)=\frac1n\sum_j e^{itx_j}\), nhân với số phức liên hợp:
+              $$|\hat\varphi_n(t)|^2=\hat\varphi_n\,\overline{\hat\varphi_n}=\frac1{n^2}\sum_{j=1}^n\sum_{k=1}^n e^{it(x_j-x_k)}=\frac1{n^2}\sum_{j,k}\cos\big(t(x_j-x_k)\big).$$
+              Phần ảo triệt tiêu vì ô \((j,k)\) và ô \((k,j)\) là liên hợp của nhau. Xếp \(n^2\) số hạng thành bảng \(n\times n\), ta được ma trận trên slide 9 (slide vẽ \(n=7\), tức 49 ô).</li>
+            <li><b>Hai loại ô.</b>
+              <ul>
+                <li><b>Ngoài đường chéo</b> (\(j\ne k\), có \(n(n-1)\) ô): giá trị \(\cos(t(x_j-x_k))\) phụ thuộc dữ liệu. Vì \(x_j\), \(x_k\) độc lập nên \(\mathbb E[e^{itx_j}]\,\mathbb E[e^{-itx_k}]=\varphi\,\overline\varphi=|\varphi|^2\). Mỗi ô này là một ước lượng đúng.</li>
+                <li><b>Trên đường chéo</b> (\(j=k\), có \(n\) ô): \(\cos(0)=1\) <b>với mọi dữ liệu</b>. Đây là một điểm so với chính nó, không cho biết gì về phân phối.</li>
+              </ul>
+              Cộng lại: \(\mathbb E|\hat\varphi_n|^2=\dfrac{n\cdot1+n(n-1)|\varphi|^2}{n^2}=|\varphi|^2+\dfrac{1-|\varphi|^2}{n}\). Toàn bộ phần thừa đến từ đường chéo.</li>
+            <li><b>Đường chéo chiếm bao nhiêu.</b> Tỉ lệ ô chéo là \(n/n^2=1/n\): 7/49 ≈ 14% ở \(n=7\), 12,5% ở \(n=8\), chỉ 0,4% ở \(n=256\). Vì vậy độ chệch chỉ đáng kể khi SIGReg được tính trên nhóm nhỏ (chunk nhỏ, hoặc mỗi GPU tự tính trên phần batch của mình).</li>
+            <li><b>Vì sao đường chéo làm embedding co lại.</b> Tách loss EP tại một \(t\):
+              $$|\hat\varphi-\psi|^2=\underbrace{|\hat\varphi|^2}_{\text{đẩy ra}}\;\underbrace{-\,2\psi\,\mathrm{Re}\,\hat\varphi}_{\text{kéo vào}}+\psi^2.$$
+              \(|\hat\varphi|^2\) lớn khi dữ liệu dồn cục, nên phạt nó là <b>đẩy dữ liệu tản ra</b>. \(-2\psi\,\mathrm{Re}\,\hat\varphi\) thưởng khi dữ liệu gom gần 0, tức <b>kéo vào</b>. Với ước lượng đúng, hai lực cân bằng đúng tại \(\mathcal N(0,1)\). Lấy kỳ vọng với bản V:
+              $$\frac1n+\Big(1-\frac1n\Big)|\varphi_P|^2-2\psi\,\mathrm{Re}\,\varphi_P+\psi^2.$$
+              Phần \(\frac1n\) của đường chéo là hằng số, không tạo lực, nhưng nó chiếm chỗ: lực đẩy chỉ còn hệ số \(1-\frac1n\), lực kéo giữ nguyên. Điểm cân bằng dịch vào trong.</li>
+            <li><b>Kiểm tra với \(P=\mathcal N(0,s^2)\).</b> Khi đó \(|\varphi_P|^2=e^{-s^2t^2}\) và \(\varphi_P=e^{-s^2t^2/2}\). Đạo hàm loss kỳ vọng theo \(s^2\) tại \(s=1\):
+              $$\int w(t)\Big[-\big(1-\tfrac1n\big)t^2e^{-t^2}+t^2e^{-t^2}\Big]dt=\frac1n\int w(t)\,t^2e^{-t^2}\,dt\;\gt\;0.$$
+              Tại \(s=1\) loss vẫn còn giảm được nếu co lại, nên bộ tối ưu kéo \(s\) xuống dưới 1. Phát biểu bên dưới cho biết đáy mới nằm ở \(s^\star\approx1-1/n\).</li>
+            <li><b>Độ chệch chỉ có một chiều.</b> \(B(P)=\int w(1-|\varphi_P|^2)\) nhỏ nhất khi \(|\varphi_P|=1\), tức mọi điểm trùng nhau. Đây không phải nhiễu lúc co lúc giãn: kỳ vọng của gradient luôn nghiêng về phía co cụm. Ở thí nghiệm H3 trên CIFAR-10, số hạng SIGReg của V xấp xỉ \(260/n\) (32,1 ở \(n=8\)), trong khi của U gần 0.</li>
+            <li><b>U sửa thế nào.</b> Bỏ \(n\) ô chéo, chia cho \(n(n-1)\) ô còn lại:
+              $$\frac{1}{n(n-1)}\sum_{j\ne k}\cos\big(t(x_j-x_k)\big)=\frac{n|\hat\varphi_n|^2-1}{n-1}.$$
+              Ô nào còn lại cũng có kỳ vọng \(|\varphi|^2\), nên hết chệch. Ma trận chỉ để minh họa: khi tính không cần dựng bảng \(n\times n\), chi phí vẫn \(O(n)\) (Mệnh đề 4).</li>
+          </ol>
+          <p><b>Câu ngắn để nói:</b> “Trong \(n^2\) cặp điểm có \(n\) cặp là một điểm so với chính nó, luôn bằng 1. Các cặp này không mang thông tin nhưng lấy mất \(1/n\) trọng số của lực đẩy, nên embedding co lại khoảng \(1/n\). U-statistic chỉ cần bỏ đường chéo.”</p>
+        </div>
+      </details>
       <div class="box">
         <p><b>Phát biểu.</b> Với \(w(t)=e^{-bt^2}\) và \(P_s=\mathcal N(0,s^2)\), giá trị \(s\) cực tiểu hóa \(L(P_s)+B(P_s)/n\) là</p>
         $$s^\star(n)=1-\frac{2(1+b)}{3n}+O(n^{-2}).$$
