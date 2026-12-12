@@ -80,6 +80,7 @@ python experiments/h2b_posthoc.py --features results/runs/h2m_2m_s0/features.npz
 
 ```bash
 python report/build_report.py            # -> report/Pattern.docm
+python report/export_pdf.py              # -> report/BaoCao.pdf (cần WPS Office trên Windows, PyMuPDF)
 python presentation/make_figs.py         # hình cho slide
 node presentation/build_slides.js        # -> presentation/LeJEPA_H1_H3.pptx (cần: npm i pptxgenjs)
 ```

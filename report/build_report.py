@@ -95,7 +95,7 @@ def esc(s):
 
 
 # symbols missing from Times New Roman: set them in Cambria Math
-MATH_CHARS = "\U0001d4a9⊤⋆↦≔∝"
+MATH_CHARS = "\U0001d4a9⊤⋆↦≔∝∈"
 MATH_SPLIT = re.compile(f"([{MATH_CHARS}]+)")
 
 
